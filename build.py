@@ -30,6 +30,7 @@ def extract_examples(source, number):
         for match in re.finditer(r"^```lean\b([^\n]*)\n(.*?)^```[ \t]*$", body, re.M | re.S):
             flags = match[1].split()
             code = match[2].rstrip()
+            code = re.sub(r"(?m)^[ \t]*-- !fragment\b[^\n]*\n", "", code)
             if "-show" in flags:
                 if not code.startswith("-- Для файла примеров\n"):
                     continue

@@ -10,6 +10,17 @@ meta def leanResult : Verso.Doc.Elab.RoleExpanderOf Unit
 meta def leanInput : Verso.Doc.Elab.RoleExpanderOf Unit
   | _, contents => VersoSlides.classRole ⟨#["lean-input"]⟩ contents
 
+/-- Repeat a tactic from a proof on the same slide with its elaborated token information. -/
+@[role]
+meta def leanTactic : Verso.Doc.Elab.RoleExpanderOf Unit
+  | _, #[arg] => do
+    let some { content := snippet, .. } := Lean.Doc.CodeView.of arg
+      | Lean.throwErrorAt arg "Expected an inline tactic"
+    let html := Lean.Html.element "code" #[("class", "lean-tactic hl lean inline")]
+      (.text snippet.getVersoCode)
+    ``(Verso.Doc.Inline.other (VersoSlides.InlineExt.ofHtml $(Lean.quote html)) #[])
+  | _, _ => Lean.throwError "Expected one inline tactic"
+
 @[directive]
 meta def answerStep : Verso.Doc.Elab.DirectiveExpanderOf Unit
   | _, contents => VersoSlides.«class» ⟨#["answer-step"]⟩ contents
@@ -22,6 +33,15 @@ def config (dir : System.FilePath) : VersoSlides.Config :=
     extraHead := #[.element "script" #[] (.raw "
       document.addEventListener('DOMContentLoaded', () => {
         for (const slide of document.querySelectorAll('.reveal .slides section:not(:has(section))')) {
+          for (const inline of slide.querySelectorAll('code.lean-tactic')) {
+            for (const tactic of slide.querySelectorAll('code.block .tactic')) {
+              const snippet = tactic.cloneNode(true);
+              snippet.querySelectorAll('.tactic-state').forEach(state => state.remove());
+              if (snippet.textContent !== inline.textContent) continue;
+              inline.replaceChildren(...snippet.childNodes);
+              break;
+            }
+          }
           const targets = new Map();
           for (const token of slide.querySelectorAll('.command-output .const[data-verso-hover]')) {
             const symbol = token.textContent;
