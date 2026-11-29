@@ -1,5 +1,6 @@
 import CourseSlides
 import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Ring.CharZero
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
 
@@ -154,14 +155,10 @@ end
 ```lean -show
 section
 set_option linter.unusedVariables false
-variable (P Q : Prop)
+variable (P Q : Prop) (hp : P)
 ```
 
-Чтобы доказать [импликацию](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) {lean}`P → Q`, предположим {lean}`P` и докажем {lean}`Q`. Тактика {leanTactic}`intro hp` даёт гипотезе имя `hp` и оставляет заключение импликации новой целью.
-
-```lean -show
-end
-```
+Доказательство [импликации](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) {lean}`P → Q` — функция, которая принимает доказательство {lean}`P` и возвращает доказательство {lean}`Q`. Тактика {leanTactic}`intro hp` даёт аргументу имя {lean}`hp`. Теперь цель — {lean}`Q`.
 
 ```lean -stretch
 example (P : Prop) : P → P := by
@@ -171,7 +168,7 @@ example (P : Prop) : P → P := by
   exact hp
 ```
 
-До первого шага цель — `⊢ P → P`. Что покажет InfoView после {leanTactic}`intro hp`?
+До первого шага цель — {leanResult}`⊢ P → P`. Что покажет InfoView после {leanTactic}`intro hp`?
 
 :::fragment (index := 1)
 ```
@@ -182,8 +179,12 @@ hp : P
 :::
 
 :::fragment (index := 2)
-Цель уже доказана гипотезой `hp`. Команда {leanTactic}`exact hp` предъявляет это доказательство и закрывает цель.
+Цель уже доказана гипотезой {lean}`hp`. Команда {leanTactic}`exact hp` предъявляет это доказательство и закрывает цель.
 :::
+
+```lean -show
+end
+```
 
 # Конъюнкция: какие доказательства нужны для «и»?
 
@@ -193,9 +194,7 @@ set_option linter.unusedVariables false
 variable (P Q : Prop) (h : P ∧ Q)
 ```
 
-Чтобы доказать [конъюнкцию](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#And___intro) {lean}`P ∧ Q`, нужны доказательства обоих утверждений. Если дана гипотеза {lean}`h` : {lean}`P ∧ Q`, то {lean}`h.left` доказывает {lean}`P`, а {lean}`h.right` доказывает {lean}`Q`.
-
-Как собрать из них доказательство {lean}`Q ∧ P`?
+Доказательство [конъюнкции](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#And___intro) {lean}`P ∧ Q` — пара доказательств {lean}`P` и {lean}`Q`. Если {lean}`h` : {lean}`P ∧ Q`, то {lean}`h.left` (или {lean}`And.left h`) доказывает {lean}`P`, а {lean}`h.right` — {lean}`Q`. Как собрать из них доказательство {lean}`Q ∧ P`?
 
 ```lean -stretch
 example (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
@@ -204,7 +203,52 @@ example (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
 ```
 
 :::fragment
-Краткая запись — {lean (type := "Q ∧ P")}`⟨h.right, h.left⟩`. По ожидаемому типу {lean}`Q ∧ P` Lean выбирает конструктор {name}`And.intro`. Для ввода `∧` используйте {leanInput}`\and`.
+Краткая запись — {lean (type := "Q ∧ P")}`⟨h.right, h.left⟩`. Угловые скобки позволяют опустить имя конструктора. Для конъюнкции это {name}`And.intro`.
+:::
+
+:::fragment
+```lean -stretch
+example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := by
+  constructor  -- Цели Q и P. Каждый блок с · доказывает одну из них.
+  · exact h.right
+  · exact h.left
+```
+
+:::
+
+```lean -show
+end
+```
+
+:::fragment
+Для `⟨` введите {leanInput}`\<`, для `⟩` — {leanInput}`\>`, для `∧` — {leanInput}`\and`. Для ввода `·` используйте {leanInput}`\.` или {leanInput}`\dot`.
+:::
+
+# Как развернуть доказательство перестановки конъюнктов?
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (P Q : Prop) (h : P ∧ Q) (hp : P) (hq : Q)
+```
+
+Раньше мы записали {lean}`And.intro h.right h.left`. Распишем то же рассуждение по шагам. Какие два факта следуют из {lean}`h`?
+
+```lean -stretch
+example (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
+  -- !fragment 0
+  have hp : P := h.left
+  have hq : Q := h.right
+  -- !fragment 1
+  show Q ∧ P from And.intro hq hp
+```
+
+:::fragment (index := 0)
+С помощью {leanTactic}`have` даём имена двум доказательствам. В каком порядке их нужно передать конструктору?
+:::
+
+:::fragment (index := 1)
+В последней строке явно указано заключение {lean}`Q ∧ P`. Можно закончить просто термом {lean}`And.intro hq hp`.
 :::
 
 ```lean -show
@@ -221,21 +265,29 @@ variable (P Q : Prop) (hp : P) (hq : Q) (h : P ∨ Q)
 
 Для цели {lean}`P ∨ Q` достаточно доказать одну сторону. Из {lean}`hp` : {lean}`P` получаем {lean (type := "P ∨ Q")}`Or.inl hp`, из {lean}`hq` : {lean}`Q` — {lean (type := "P ∨ Q")}`Or.inr hq`. Если дана гипотеза {lean}`h` : {lean}`P ∨ Q`, какая из сторон доказана?
 
+```lean -stretch
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
+  -- !fragment 0
+  cases h with
+  | inl hp => exact Or.inr hp
+  -- !fragment 1
+  | inr hq => exact Or.inl hq
+```
+
+:::fragment (index := 0)
+{leanTactic}`cases` разбирает оба случая. В первой ветви есть доказательство {lean}`P`. Почему для цели {lean}`Q ∨ P` нужен именно {name}`Or.inr`?
+:::
+
+:::fragment (index := 0)
+Если написать {lean (type := "Q ∨ P")}`.inr hp`, Lean выведет имя {name}`Or` по ожидаемому типу.
+:::
+
 ```lean -show
 end
 ```
 
-```lean -stretch
-example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
-  -- !fragment
-  cases h with
-  | inl hp => exact Or.inr hp
-  -- !fragment
-  | inr hq => exact Or.inl hq
-```
-
 :::fragment
-`cases` разбирает оба случая. В первой ветви есть доказательство `P`. Почему для цели `Q ∨ P` нужен именно {name}`Or.inr`? Для ввода [дизъюнкции](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Or___inl) `∨` используйте {leanInput}`\or`.
+Для ввода [дизъюнкции](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Or___inl) `∨` используйте {leanInput}`\or`.
 :::
 
 # Отрицание: как доказать «ни P, ни Q»?
@@ -243,20 +295,20 @@ example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
 ```lean -show
 section
 set_option linter.unusedVariables false
-variable (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q)
+variable (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) (h : P ∨ Q)
 ```
 
-[Отрицание](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Not) {lean}`¬ P` означает {lean}`P → False`. Доказательство отрицания принимает доказательство {lean}`P` и выводит противоречие. Для ввода `¬` используйте {leanInput}`\not`.
+[Отрицание](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Not) {lean}`¬ P` означает {lean}`P → False`. Доказательство отрицания принимает доказательство {lean}`P` и выводит противоречие.
 
 Пусть {lean}`hnp` : {lean}`¬ P` и {lean}`hnq` : {lean}`¬ Q`. Как доказать {lean}`¬ (P ∨ Q)`? Какой будет цель после {leanTactic}`intro h`?
+
+:::fragment
+{leanResult}`h : P ∨ Q` и {leanResult}`⊢ False`. Разберите {lean}`h` по случаям. Какую гипотезу можно применить в каждой ветви?
+:::
 
 ```lean -show
 end
 ```
-
-:::fragment
-{leanResult}`h : P ∨ Q` и {leanResult}`⊢ False`. Разберите `h` по случаям. Какую гипотезу можно применить в каждой ветви?
-:::
 
 :::fragment
 ```lean -stretch
@@ -268,14 +320,25 @@ example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) : ¬ (P ∨ Q) := by
 ```
 :::
 
+:::fragment
+Для ввода `¬` используйте {leanInput}`\not`.
+:::
+
 # Равносильность: что нужно доказать в обе стороны?
 
-`P ↔ Q` означает, что из `P` следует `Q` и из `Q` следует `P`. Возьмём пример: почему `P ∧ P` равносильно `P`? Какое направление использует проекцию, а какое — конструктор?
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (P Q : Prop) (h : P ↔ Q) (e : P = Q)
+```
+
+{lean}`P ↔ Q` означает, что из {lean}`P` следует {lean}`Q` и из {lean}`Q` следует {lean}`P`. Возьмём пример: почему {lean}`P ∧ P` равносильно {lean}`P`? Какое направление использует проекцию, а какое — конструктор?
 
 ```lean -stretch
 theorem andSelf (P : Prop) : (P ∧ P) ↔ P := by
   -- !fragment
   constructor
+  -- Какие две цели появились?
   -- !fragment
   · intro h
     exact h.left
@@ -285,10 +348,170 @@ theorem andSelf (P : Prop) : (P ∧ P) ↔ P := by
 ```
 
 :::fragment
-У доказанной [равносильности](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Iff___intro) поле `.mp` даёт прямую импликацию, а `.mpr` — обратную. Для ввода `↔` используйте {leanInput}`\iff`.
+У доказанной [равносильности](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Iff___intro) {lean}`h` поле {lean}`h.mp` даёт прямую импликацию, а {lean}`h.mpr` — обратную.
 :::
 
-# Что значит «для каждого»?
+:::fragment
+Для утверждений равносильность даёт равенство и наоборот. Из {lean}`h` : {lean}`P ↔ Q` получаем {lean}`propext h` : {lean}`P = Q`, а из {lean}`e` : {lean}`P = Q` — {lean}`Iff.of_eq e` : {lean}`P ↔ Q`.
+
+В цепочках {lean (type := "P ↔ Q")}`calc/- !hide -/ P ↔ Q := h /- !end hide -/` можно использовать {lean}`P ↔ Q`, а для импликации — {lean}`P ≤ Q` (то есть {lean}`P → Q`).
+:::
+
+```lean -show
+end
+```
+
+:::fragment
+Для ввода `↔` используйте {leanInput}`\iff`.
+:::
+
+# Как записать те же доказательства термами?
+
+:::fragment
+```lean -stretch
+example (P : Prop) : P → P := fun hp => hp
+```
+:::
+
+:::fragment
+```lean -stretch
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P :=
+  match h with
+  | .inl hp => .inr hp
+  | .inr hq => .inl hq
+```
+:::
+
+:::fragment
+```lean -stretch
+example (P : Prop) : (P ∧ P) ↔ P :=
+  Iff.intro
+    (fun h => h.left)
+    (fun hp => And.intro hp hp)
+```
+{name}`Iff.intro` принимает две функции — по одной для каждого направления. В обоих случаях можно написать `.intro` или использовать `⟨…⟩`. Имена {name}`Iff` и {name}`And` оставлены для ясности.
+:::
+
+# Как доказать утверждение для каждого числа?
+
+[Введение `∀`](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Quantifiers/#The-Lean-Language-Reference--Basic-Propositions--Quantifiers). Доказательство {lean}`∀ x : ℝ, x ≤ x` — функция, которая принимает число и возвращает доказательство неравенства для этого числа. Тип результата зависит от аргумента.
+
+Заметьте аналогию с импликацией.
+
+```lean -stretch
+example : ∀ x : ℝ, x ≤ x := by
+  -- !fragment
+  intro x
+  -- !fragment
+  exact le_rfl
+```
+
+:::fragment
+После {leanTactic}`intro x` цель — {leanResult}`⊢ x ≤ x`. Почему доказательство подходит для любого числа?
+:::
+
+:::fragment
+Для ввода `∀` используйте {leanInput}`\forall` или {leanInput}`\all`.
+:::
+
+# Как использовать утверждение о всеобщности
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x)
+```
+
+Пусть функция {lean}`f` нечётна. Докажем, что {lean}`f 0 = 0`. Какое значение подставим в условие нечётности?
+
+```lean -stretch
+example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) : f 0 = 0 := by
+  -- !fragment 0
+  have h0 := h 0
+  -- !fragment 1
+  rw [neg_zero] at h0
+  exact CharZero.eq_neg_self_iff.mp h0
+```
+
+:::fragment (index := 0)
+*Устранение `∀`.* Доказательство {lean}`h 0` имеет тип {lean}`f (-0) = -f 0`. Что получится слева при замене {lean (type := "ℝ")}`-0` на ноль?
+:::
+
+:::fragment (index := 1)
+Теперь {lean}`f 0 = -f 0`. Единственное вещественное число, равное своему противоположному, — ноль.
+:::
+
+```lean -show
+end
+```
+
+# Как доказать, что такое число существует?
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable {α : Type} (P : α → Prop) (a : α)
+```
+
+[Введение `∃`](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Quantifiers/#Exists___intro). Доказательство {lean}`∃ x, P x` — это пара из свидетеля (значения {lean}`a`, для которого верно {lean}`P a`) и доказательства {lean}`P a`.
+
+```lean -show
+end
+```
+
+Каким числом можно подтвердить, что существует положительное вещественное число?
+
+```lean -stretch
+example : ∃ x : ℝ, 0 < x := by
+  -- !fragment 0
+  refine ⟨1, ?_⟩
+  -- !fragment 1
+  exact zero_lt_one
+```
+
+:::fragment (index := 0)
+{leanTactic}`refine ⟨1, ?_⟩` задаёт часть доказательства. Свидетель — число 1, а на месте `?_` остаётся цель {lean}`(0 : ℝ) < 1`. Если подцелей несколько, им можно дать имена (`?pos` вместо `?_`) и выбрать нужную командой `case pos => …`.
+
+Можно также начать с {lean (type := "∃ x : ℝ, 0 < x")}`by use 1/- !hide -/; exact zero_lt_one /- !end hide -/`. Тактика подставляет выбранного свидетеля в условие существования. Остаётся та же цель.
+:::
+
+:::fragment
+Для `∃` введите {leanInput}`\exists` или {leanInput}`\ex`.
+:::
+
+# Как использовать гипотезу существования?
+
+*Устранение `∃`.* Между двумя числами есть третье. Что из этого следует о самих двух числах?
+
+```lean -stretch
+example (a b : ℝ) (h : ∃ x : ℝ, a < x ∧ x < b) :
+  -- !fragment 0
+    a < b := by
+  -- !fragment 1
+  obtain ⟨x, hx⟩ := h
+  -- !fragment 2
+  exact lt_trans hx.left hx.right
+```
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (a b x : ℝ) (h : ∃ t : ℝ, a < t ∧ t < b) (hx : a < x ∧ x < b)
+```
+
+:::fragment (index := 1)
+Тактика {leanTactic}`obtain ⟨x, hx⟩ := h` разбирает гипотезу {lean}`h` по образцу {lean (type := "∃ t : ℝ, a < t ∧ t < b")}`⟨x, hx⟩`. В контексте появляются свидетель {lean}`x` : {lean}`ℝ` и доказательство {lean}`hx` : {lean}`a < x ∧ x < b`. Как из этих двух неравенств получить {lean}`a < b`?
+:::
+
+:::fragment (index := 2)
+Лемма {name}`lt_trans` применяет транзитивность к неравенствам {lean}`hx.left` и {lean}`hx.right`.
+:::
+
+```lean -show
+end
+```
+
+# Как сочетаются «для каждого» и «существует»?
 
 В конце первой лекции мы спросили, каков тип утверждения «у каждого вещественного числа есть число больше него».
 
@@ -296,32 +519,20 @@ theorem andSelf (P : Prop) : (P ∧ P) ↔ P := by
 #check ∀ x : ℝ, ∃ y : ℝ, x < y
 ```
 
-:::fragment
-Тип утверждения — {leanResult}`Prop`. Квантор `∀` вводит произвольный аргумент, а `∃` требует предъявить значение и доказать его свойство.
+:::fragment (index := 0)
+Тип утверждения — {leanResult}`Prop`. Какое правило применим первым? От какого числа может зависеть выбор свидетеля?
 :::
 
-```lean -show
-section
-set_option linter.unusedVariables false
-variable (x y : ℝ)
-```
-
-:::fragment
-Для `∀` введите {leanInput}`\forall` или короче {leanInput}`\all`, для `∃` — {leanInput}`\exists` или {leanInput}`\ex`. Какое значение {lean}`y` вы выберете, когда стало известно {lean}`x`?
-:::
-
-```lean -show
-end
-```
-
-# Предъявляем свидетеля
-
+:::fragment (index := 1)
 ```lean -stretch
 example : ∀ x : ℝ, ∃ y : ℝ, x < y := by
   intro x
-  refine ⟨x + 1, ?_⟩
+  -- !fragment 2
+  use x + 1
+  -- !fragment 3
   exact lt_add_of_pos_right x zero_lt_one
 ```
+:::
 
 ```lean -show
 section
@@ -329,11 +540,11 @@ set_option linter.unusedVariables false
 variable (x : ℝ)
 ```
 
-:::fragment
-После `intro x` в контексте есть {lean}`x` : {lean}`ℝ`. Выбранное значение {lean}`x + 1` называется *свидетелем* существования. Какую цель оставляет `?_`?
+:::fragment (index := 2)
+Для произвольного {lean}`x` берём свидетеля {lean}`x + 1`. Какую цель оставляет {leanTactic}`use x + 1`?
 :::
 
-:::fragment
+:::fragment (index := 3)
 {leanResult}`⊢ x < x + 1`. Лемма {name}`lt_add_of_pos_right` использует положительность слагаемого справа. Её даёт {name}`zero_lt_one`.
 :::
 
@@ -356,26 +567,28 @@ variable (f : ℝ → ℝ) (M x : ℝ)
 
 {lean}`BoundedAbove` : {lean}`(ℝ → ℝ) → Prop` — предикат на функциях из ℝ в ℝ. Каждой функции {lean}`f` он сопоставляет утверждение «{lean}`f` ограничена сверху».
 
-:::fragment
+:::fragment (index := 0)
 Сначала выбираем одно число {lean}`M`. Какое бы {lean}`x` нам затем ни дали, значение {lean}`f x` должно быть не больше этого числа.
 :::
 
-:::fragment
-Какую границу можно взять для постоянной функции со значением 3? Обязана ли граница быть наименьшей?
+:::fragment (index := 1)
+Какую границу можно взять для постоянной функции? Обязана ли граница быть наименьшей?
 :::
 
 ```lean -show
 end
 ```
 
-# Доказываем ограниченность константы
-
+:::fragment (index := 2)
 ```lean -stretch
-theorem constBound (c : ℝ) : BoundedAbove (fun _ => c) := by
-  refine ⟨c, ?_⟩
+theorem constBound (c : ℝ) :
+    BoundedAbove (fun _ => c) := by
+  -- !fragment 3
+  use c
   intro x
   exact le_rfl
 ```
+:::
 
 ```lean -show
 section
@@ -383,12 +596,12 @@ set_option linter.unusedVariables false
 variable (c x : ℝ)
 ```
 
-:::fragment
-Lean раскрывает {lean}`BoundedAbove`. После выбора {lean}`c` цель — доказать неравенство для каждого {lean}`x`. Применение постоянной функции сводится к {lean}`c`, и остаётся {lean}`c ≤ c`.
+:::fragment (index := 3)
+После выбора границы {lean}`c` для каждого {lean}`x` остаётся доказать {lean}`c ≤ c`.
 :::
 
 :::fragment
-При {lean}`c = 3` подойдёт и граница 4. Определение требует только верхней оценки.
+При {lean}`c = 3` подойдёт и граница 4.
 :::
 
 ```lean -show
@@ -421,7 +634,7 @@ variable (f : ℝ → ℝ) (M x : ℝ)
 end
 ```
 
-# Как применить оценку в конкретной точке?
+# Как использовать ограниченность в точке?
 
 ```lean -show
 -- Для файла примеров
@@ -431,32 +644,6 @@ section
 ```lean -stretch
 variable (f : ℝ → ℝ)
 
-example (M : ℝ) (hM : ∀ x, f x ≤ M) : f 2 ≤ M := by
-  -- !fragment
-  exact hM 2
-```
-
-```lean -show
-section
-set_option linter.unusedVariables false
-variable (P Q : Prop) (hp : P) (h : P → Q) (M : ℝ) (hM : ∀ x, f x ≤ M)
-```
-
-:::fragment
-*Устранение `∀`.* Применяем {lean}`hM` к числу 2 и получаем {lean}`hM 2` типа {lean}`f 2 ≤ M`. Сравните с {lean}`h hp` для импликации.
-:::
-
-:::fragment
-Какое доказательство даст {lean}`hM (M + 1)`? Сначала выпишите его тип, затем замените точку 2 в примере.
-:::
-
-```lean -show
-end
-```
-
-# Как разобрать гипотезу существования?
-
-```lean -stretch
 example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M := by
   -- !fragment
   obtain ⟨M, hM⟩ := hf
@@ -471,7 +658,7 @@ variable (M x : ℝ) (hM : ∀ x, f x ≤ M)
 ```
 
 :::fragment
-*Устранение `∃`.* Команда `obtain` даёт локальные имена свидетелю {lean}`M` и доказательству его свойства {lean}`hM` : {lean}`∀ x, f x ≤ M`. С ними продолжаем доказывать исходную цель.
+*Устранение `∃`.* Тактика {leanTactic}`obtain ⟨M, hM⟩ := hf` даёт локальные имена свидетелю {lean}`M` и доказательству его свойства {lean}`hM` : {lean}`∀ x, f x ≤ M`. С ними продолжаем доказывать исходную цель.
 :::
 
 :::fragment
@@ -534,10 +721,15 @@ example (P Q : ℝ → Prop) (h : ∃ x, P x ∧ Q x) : ∃ x, P x := by
 def upperBoundsOf (u : ℝ → ℝ) : Set ℝ :=
   {M | ∀ x, u x ≤ M}
 
-example : BoundedAbove f ↔ (upperBoundsOf f).Nonempty := Iff.rfl
+example : BoundedAbove f ↔ (upperBoundsOf f).Nonempty :=
+  Iff.rfl
 ```
 
 В Lean {lean}`Set ℝ` — предикат {lean}`ℝ → Prop`. Условие после вертикальной черты определяет принадлежность множеству.
+
+:::fragment
+Тип элементов этого множества — {lean}`{M : ℝ // M ∈ upperBoundsOf f}`. Его элемент состоит из числа и доказательства того, что это верхняя граница.
+:::
 
 :::fragment
 Прочитайте {lean}`3 ∈ upperBoundsOf f`. Как опровергнуть это утверждение, сделав одно измерение?
@@ -550,7 +742,7 @@ variable (x : ℝ)
 ```
 
 :::fragment
-Достаточно найти {lean}`x`, для которого {lean}`3 < f x`. Знак `↔` в примере означает [равносильность](https://lean-lang.org/doc/reference/latest/Basic-Propositions/Logical-Connectives/#Iff___intro). После раскрытия определений с обеих сторон записано одно условие.
+Достаточно найти {lean}`x`, для которого {lean}`3 < f x`. После раскрытия определений с обеих сторон записано одно условие.
 :::
 
 ```lean -show
@@ -589,7 +781,7 @@ variable (M x : ℝ) (hM : ∀ x, g x ≤ M)
 ```
 
 :::fragment
-{lean}`M` — произвольная граница функции {lean}`g`. Гипотеза {lean}`hM` даёт {lean}`g x ≤ M`. Из {lean}`f x ≤ g x` и {lean}`g x ≤ M` следует {lean}`f x ≤ M`, поэтому граница подходит для {lean}`f`.
+{lean}`M` — произвольный элемент {lean}`upperBoundsOf g`, то есть верхняя граница функции {lean}`g`. Гипотеза {lean}`hM` даёт {lean}`g x ≤ M`. Из {lean}`f x ≤ g x` и {lean}`g x ≤ M` следует {lean}`f x ≤ M`, поэтому граница подходит для {lean}`f`.
 :::
 
 ```lean -show
@@ -629,7 +821,7 @@ theorem sumBound (hf : BoundedAbove f) (hg : BoundedAbove g) :
   obtain ⟨M, hM⟩ := hf
   obtain ⟨N, hN⟩ := hg
   -- !fragment
-  refine ⟨M + N, ?_⟩
+  use M + N
   intro x
   -- !fragment
   have hx : f x ≤ M := hM x
@@ -637,10 +829,12 @@ theorem sumBound (hf : BoundedAbove f) (hg : BoundedAbove g) :
 ```
 
 :::fragment
-Щёлкните по `intro x` и прочитайте цель. После `have` в контексте появится имя для оценки в этой точке. Какой тип имеет второй аргумент {name}`add_le_add`?
+Щёлкните по {leanTactic}`intro x` и прочитайте цель. После {leanTactic}`have` в контексте появится имя для оценки в этой точке. Какой тип имеет второй аргумент {name}`add_le_add`?
 :::
 
 # Что если функция не ограничена?
+
+Покажем, что тождественная функция не ограничена.
 
 ```lean -show
 section
@@ -648,7 +842,9 @@ set_option linter.unusedVariables false
 variable (M : ℝ)
 ```
 
+:::fragment
 Предположим, что у тождественной функции есть верхняя граница {lean}`M`. В какой точке значение функции окажется больше этой границы?
+:::
 
 ```lean -show
 end
@@ -702,7 +898,7 @@ end
 example (hf : BoundedAbove f) (c : ℝ) :
     BoundedAbove (fun x => f x + c) := by
   obtain ⟨M, hM⟩ := hf
-  refine ⟨M + c, ?_⟩
+  use M + c
   intro x
   exact add_le_add (hM x) (le_refl c)
 ```
