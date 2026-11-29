@@ -209,10 +209,12 @@ example (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
 :::fragment
 ```lean -stretch
 example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := by
-  constructor  -- Цели Q и P. Каждый блок с · доказывает одну из них.
+  constructor
   · exact h.right
   · exact h.left
 ```
+
+Тактика {leanTactic}`constructor` создаёт цели {lean}`Q` и {lean}`P`. Каждый блок с `·` доказывает одну из них.
 
 :::
 
@@ -324,6 +326,42 @@ example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) : ¬ (P ∨ Q) := by
 Для ввода `¬` используйте {leanInput}`\not`.
 :::
 
+# Классическая логика: как снять двойное отрицание?
+
+Все рассмотренные до сих пор законы логических связок верны в [интуиционистской (конструктивной) логике](https://en.wikipedia.org/wiki/Intuitionistic_logic). Из доказательства утверждения можно получить доказательство его двойного отрицания. А как пойти в обратную сторону?
+
+```lean -stretch
+example (P : Prop) (hnn : ¬ ¬ P) : P := by
+  -- !fragment 0
+  cases Classical.em P with
+  -- !fragment 1
+  | inl hp => exact hp
+  -- !fragment 2
+  | inr hnp => exact False.elim (hnn hnp)
+```
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (P : Prop) (hnn : ¬ ¬ P) (hnp : ¬ P)
+```
+
+:::fragment (index := 0)
+Классический шаг — закон исключённого третьего. Для любого утверждения {lean}`P` лемма {name}`Classical.em` даёт {lean}`P ∨ ¬ P`. Что докажет цель в каждом случае?
+:::
+
+:::fragment (index := 2)
+Во второй ветви {lean}`hnn hnp` даёт противоречие. Из него {name}`False.elim` позволяет вывести любое утверждение.
+:::
+
+:::fragment (index := 3)
+Ту же цель сразу доказывает {lean}`Classical.byContradiction hnn`. Лемма принимает {lean}`¬ P → False` и возвращает доказательство {lean}`P`. [Документация Classical](https://lean-lang.org/doc/api/Init/Classical.html#Classical.byContradiction).
+:::
+
+```lean -show
+end
+```
+
 # Равносильность: что нужно доказать в обе стороны?
 
 ```lean -show
@@ -367,30 +405,71 @@ end
 
 # Как записать те же доказательства термами?
 
-:::fragment
+:::fragment (index := 0)
 ```lean -stretch
-example (P : Prop) : P → P := fun hp => hp
+example (P : Prop) : P → P :=
+  -- !fragment 1
+  fun hp => hp
 ```
 :::
 
-:::fragment
+:::fragment (index := 2)
 ```lean -stretch
 example (P Q : Prop) (h : P ∨ Q) : Q ∨ P :=
+  -- !fragment 3
   match h with
   | .inl hp => .inr hp
   | .inr hq => .inl hq
 ```
 :::
 
-:::fragment
+:::fragment (index := 4)
 ```lean -stretch
 example (P : Prop) : (P ∧ P) ↔ P :=
+  -- !fragment 5
   Iff.intro
     (fun h => h.left)
     (fun hp => And.intro hp hp)
 ```
+:::
+
+:::fragment (index := 5)
 {name}`Iff.intro` принимает две функции — по одной для каждого направления. В обоих случаях можно написать `.intro` или использовать `⟨…⟩`. Имена {name}`Iff` и {name}`And` оставлены для ясности.
 :::
+
+# Как построить доказательство по его типу?
+
+```lean -stretch
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R :=
+  -- !fragment 4
+  fun f g hp => g (f hp)
+```
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (P Q R : Prop) (f : P → Q) (g : Q → R)
+```
+
+:::fragment (index := 0)
+Если цель — тип функции, вводим аргумент и строим её тело. Так вводим три аргумента в {lean (type := "(P → Q) → (Q → R) → P → R")}`fun f g hp => ?_`. Цель теперь — {lean}`R`.
+:::
+
+:::fragment (index := 1)
+Выбираем функцию с нужным типом результата и строим каждый её аргумент теми же шагами. Здесь подходит {fragment (index := 2)}[{lean}`(g : Q → R)`. В {lean (type := "(P → Q) → (Q → R) → P → R")}`fun f g hp => g ?_` цель — {lean}`Q`.]
+:::
+
+:::fragment (index := 3)
+{lean (type := "(P → Q) → (Q → R) → P → R")}`fun f g hp => g (f ?_)` — поскольку {lean}`(f : P → Q)`, осталось доказать {lean}`P`. Какую гипотезу подставим?
+:::
+
+:::fragment (index := 5)
+Если у типа цели один конструктор, попробуем применить его и построить каждый аргумент. Например, для цели {lean}`P ∧ Q` пишем {lean (type := "P ∧ Q")}`And.intro ?_ ?_`. В первый пропуск подставляем доказательство {lean}`P`, во второй — {lean}`Q`.
+:::
+
+```lean -show
+end
+```
 
 # Как доказать утверждение для каждого числа?
 
@@ -412,6 +491,29 @@ example : ∀ x : ℝ, x ≤ x := by
 
 :::fragment
 Для ввода `∀` используйте {leanInput}`\forall` или {leanInput}`\all`.
+:::
+
+# Как найти лемму по цели?
+
+Как закончить предыдущее доказательство, если мы не знаем имени леммы о рефлексивности?
+
+```lean -stretch
+example : ∀ x : ℝ, x ≤ x := by
+  intro x
+  -- !fragment 0
+  exact?
+```
+
+:::fragment (index := 0)
+Тактика {leanTactic}`exact?` ищет лемму, которая закроет цель с помощью гипотез.
+:::
+
+:::fragment (index := 1)
+В InfoView нажмите на предложение {leanResult}`exact Std.IsPreorder.le_refl x`, чтобы вставить его в доказательство.
+:::
+
+:::fragment (index := 2)
+[Тактики поиска](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#library-search): {leanTactic}`apply?` может оставить подцели, а {leanTactic}`rw?` ищет правило для переписывания. В [Loogle](https://loogle.lean-lang.org/) можно искать по форме утверждения без открытой цели.
 :::
 
 # Как использовать утверждение о всеобщности
@@ -438,7 +540,9 @@ example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) : f 0 = 0 := by
 :::
 
 :::fragment (index := 1)
-Теперь {lean}`f 0 = -f 0`. Единственное вещественное число, равное своему противоположному, — ноль.
+Без `at` тактика {leanTactic}`rw` применяет правило только к цели. Команда {leanTactic}`rw [neg_zero] at h0` переписывает гипотезу: теперь её тип — {lean}`f 0 = -f 0`. С `at *` тактика ищет подходящие вхождения во всех гипотезах и в цели.
+
+Единственное вещественное число, равное своему противоположному, — ноль. Это даёт {lean}`f 0 = 0`.
 :::
 
 ```lean -show
@@ -658,10 +762,6 @@ variable (M x : ℝ) (hM : ∀ x, f x ≤ M)
 ```
 
 :::fragment
-*Устранение `∃`.* Тактика {leanTactic}`obtain ⟨M, hM⟩ := hf` даёт локальные имена свидетелю {lean}`M` и доказательству его свойства {lean}`hM` : {lean}`∀ x, f x ≤ M`. С ними продолжаем доказывать исходную цель.
-:::
-
-:::fragment
 Для новой цели подходит то же число {lean}`M`. Какую часть гипотезы мы использовали только при {lean}`x = 0`?
 :::
 
@@ -707,10 +807,11 @@ example (P : Prop) : (P ∧ P) ↔ P := by
   tauto
 ```
 
-[Тактика](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/Tauto.html#Mathlib.Tactic.Tauto.tauto) умеет и разбирать гипотезу с `∃`, и строить доказательство цели с `∃`. Какой свидетель из гипотезы подойдёт для цели?
+[Тактика](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/Tauto.html#Mathlib.Tactic.Tauto.tauto) вводит переменную для цели с `∀`, разбирает гипотезу с `∃` и может подобрать свидетеля для цели с `∃`. Какой свидетель из гипотезы подойдёт для цели?
 
 ```lean -stretch
-example (P Q : ℝ → Prop) (h : ∃ x, P x ∧ Q x) : ∃ x, P x := by
+example (α : Type) (P Q : α → Prop)
+    (h : ∃ x, P x ∧ Q x) : ∃ x, P x := by
   -- !fragment
   tauto
 ```
@@ -817,20 +918,41 @@ end
 ```lean -stretch
 theorem sumBound (hf : BoundedAbove f) (hg : BoundedAbove g) :
     BoundedAbove (fun x => f x + g x) := by
-  -- !fragment
+  -- !fragment 0
   obtain ⟨M, hM⟩ := hf
   obtain ⟨N, hN⟩ := hg
-  -- !fragment
+  -- !fragment 1
   use M + N
+  -- !fragment 2
+  simp
+  -- !fragment 3
   intro x
-  -- !fragment
-  have hx : f x ≤ M := hM x
-  exact add_le_add hx (hN x)
+  -- !fragment 4
+  have hfx : f x ≤ M := hM x
+  -- !fragment 5
+  exact add_le_add hfx (hN x)
 ```
 
-:::fragment
-Щёлкните по {leanTactic}`intro x` и прочитайте цель. После {leanTactic}`have` в контексте появится имя для оценки в этой точке. Какой тип имеет второй аргумент {name}`add_le_add`?
+:::fragment (index := 2)
+Доказательство работает и без {leanTactic}`simp`. Этот шаг упрощает запись цели под квантором.
 :::
+
+:::fragment (index := 3)
+Щёлкните по {leanTactic}`intro x` и прочитайте цель.
+:::
+
+```lean -show
+section
+variable (x : ℝ)
+```
+
+:::fragment (index := 4)
+После {leanTactic}`have` в контексте появится имя для оценки {lean}`f x`. Какой тип имеет второй аргумент {name}`add_le_add`?
+:::
+
+```lean -show
+end
+```
 
 # Что если функция не ограничена?
 
@@ -920,6 +1042,7 @@ end
 
 * [Theorem Proving in Lean 4, глава 3](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) — доказательства как термы, импликация и гипотезы.
 * [Глава 4 той же книги](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/) — всеобщность, существование и выбор свидетеля.
+* [Logic and Proof, главы 3–10](https://leanprover-community.github.io/logic_and_proof/) — логика высказываний и логика первого порядка. Обратите внимание на [главу 5 «Classical Reasoning»](https://leanprover-community.github.io/logic_and_proof/classical_reasoning.html) о доказательстве от противного.
 * [Mathematics in Lean, раздел о логике](https://leanprover-community.github.io/mathematics_in_lean/C03_Logic.html) — задачи об оценках функций.
 
 ```lean -show

@@ -51,7 +51,7 @@ example (P Q : Prop) (h : P ∧ Q) : Q ∧ P :=
   And.intro h.right h.left
 
 example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := by
-  constructor  -- Цели Q и P. Каждый блок с · доказывает одну из них.
+  constructor
   · exact h.right
   · exact h.left
 
@@ -74,7 +74,13 @@ example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) : ¬ (P ∨ Q) := by
   | inl hp => exact hnp hp
   | inr hq => exact hnq hq
 
--- Слайд 10. Равносильность: что нужно доказать в обе стороны?
+-- Слайд 10. Классическая логика: как снять двойное отрицание?
+example (P : Prop) (hnn : ¬ ¬ P) : P := by
+  cases Classical.em P with
+  | inl hp => exact hp
+  | inr hnp => exact False.elim (hnn hnp)
+
+-- Слайд 11. Равносильность: что нужно доказать в обе стороны?
 theorem andSelf (P : Prop) : (P ∧ P) ↔ P := by
   constructor
   -- Какие две цели появились?
@@ -83,8 +89,9 @@ theorem andSelf (P : Prop) : (P ∧ P) ↔ P := by
   · intro hp
     exact And.intro hp hp
 
--- Слайд 11. Как записать те же доказательства термами?
-example (P : Prop) : P → P := fun hp => hp
+-- Слайд 12. Как записать те же доказательства термами?
+example (P : Prop) : P → P :=
+  fun hp => hp
 
 example (P Q : Prop) (h : P ∨ Q) : Q ∨ P :=
   match h with
@@ -96,29 +103,38 @@ example (P : Prop) : (P ∧ P) ↔ P :=
     (fun h => h.left)
     (fun hp => And.intro hp hp)
 
--- Слайд 12. Как доказать утверждение для каждого числа?
+-- Слайд 13. Как построить доказательство по его типу?
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R :=
+  fun f g hp => g (f hp)
+
+-- Слайд 14. Как доказать утверждение для каждого числа?
 example : ∀ x : ℝ, x ≤ x := by
   intro x
   exact le_rfl
 
--- Слайд 13. Как использовать утверждение о всеобщности
+-- Слайд 15. Как найти лемму по цели?
+example : ∀ x : ℝ, x ≤ x := by
+  intro x
+  exact?
+
+-- Слайд 16. Как использовать утверждение о всеобщности
 example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) : f 0 = 0 := by
   have h0 := h 0
   rw [neg_zero] at h0
   exact CharZero.eq_neg_self_iff.mp h0
 
--- Слайд 14. Как доказать, что такое число существует?
+-- Слайд 17. Как доказать, что такое число существует?
 example : ∃ x : ℝ, 0 < x := by
   refine ⟨1, ?_⟩
   exact zero_lt_one
 
--- Слайд 15. Как использовать гипотезу существования?
+-- Слайд 18. Как использовать гипотезу существования?
 example (a b : ℝ) (h : ∃ x : ℝ, a < x ∧ x < b) :
     a < b := by
   obtain ⟨x, hx⟩ := h
   exact lt_trans hx.left hx.right
 
--- Слайд 16. Как сочетаются «для каждого» и «существует»?
+-- Слайд 19. Как сочетаются «для каждого» и «существует»?
 #check ∀ x : ℝ, ∃ y : ℝ, x < y
 
 example : ∀ x : ℝ, ∃ y : ℝ, x < y := by
@@ -126,7 +142,7 @@ example : ∀ x : ℝ, ∃ y : ℝ, x < y := by
   use x + 1
   exact lt_add_of_pos_right x zero_lt_one
 
--- Слайд 17. Какая граница подойдёт сразу для всех аргументов?
+-- Слайд 20. Какая граница подойдёт сразу для всех аргументов?
 def BoundedAbove (f : ℝ → ℝ) : Prop :=
   ∃ M : ℝ, ∀ x : ℝ, f x ≤ M
 
@@ -136,12 +152,12 @@ theorem constBound (c : ℝ) :
   intro x
   exact le_rfl
 
--- Слайд 18. Что изменится, если переставить кванторы?
+-- Слайд 21. Что изменится, если переставить кванторы?
 example (f : ℝ → ℝ) : ∀ x : ℝ, ∃ M : ℝ, f x ≤ M := by
   intro x
   exact ⟨f x, le_rfl⟩
 
--- Слайд 19. Как использовать ограниченность в точке?
+-- Слайд 22. Как использовать ограниченность в точке?
 section
 
 variable (f : ℝ → ℝ)
@@ -150,28 +166,29 @@ example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M := by
   obtain ⟨M, hM⟩ := hf
   exact ⟨M, hM 0⟩
 
--- Слайд 20. Прямое доказательство: что следует из гипотезы?
+-- Слайд 23. Прямое доказательство: что следует из гипотезы?
 example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M :=
   match hf with
   | ⟨M, hM⟩ =>
     have h0 : f 0 ≤ M := hM 0
     ⟨M, h0⟩
 
--- Слайд 21. Какие шаги можно поручить тактике tauto?
+-- Слайд 24. Какие шаги можно поручить тактике tauto?
 example (P : Prop) : (P ∧ P) ↔ P := by
   tauto
 
-example (P Q : ℝ → Prop) (h : ∃ x, P x ∧ Q x) : ∃ x, P x := by
+example (α : Type) (P Q : α → Prop)
+    (h : ∃ x, P x ∧ Q x) : ∃ x, P x := by
   tauto
 
--- Слайд 22. Множество всех верхних границ
+-- Слайд 25. Множество всех верхних границ
 def upperBoundsOf (u : ℝ → ℝ) : Set ℝ :=
   {M | ∀ x, u x ≤ M}
 
 example : BoundedAbove f ↔ (upperBoundsOf f).Nonempty :=
   Iff.rfl
 
--- Слайд 23. В какую сторону направлено включение?
+-- Слайд 26. В какую сторону направлено включение?
 variable (g : ℝ → ℝ)
 
 theorem boundsSubset (h : ∀ x, f x ≤ g x) :
@@ -179,17 +196,18 @@ theorem boundsSubset (h : ∀ x, f x ≤ g x) :
   intro M hM x
   exact le_trans (h x) (hM x)
 
--- Слайд 25. Записываем доказательство в Lean
+-- Слайд 28. Записываем доказательство в Lean
 theorem sumBound (hf : BoundedAbove f) (hg : BoundedAbove g) :
     BoundedAbove (fun x => f x + g x) := by
   obtain ⟨M, hM⟩ := hf
   obtain ⟨N, hN⟩ := hg
   use M + N
+  simp
   intro x
-  have hx : f x ≤ M := hM x
-  exact add_le_add hx (hN x)
+  have hfx : f x ≤ M := hM x
+  exact add_le_add hfx (hN x)
 
--- Слайд 26. Что если функция не ограничена?
+-- Слайд 29. Что если функция не ограничена?
 example : ¬ BoundedAbove (fun x : ℝ => x) := by
   intro h
   obtain ⟨M, hM⟩ := h
@@ -197,11 +215,11 @@ example : ¬ BoundedAbove (fun x : ℝ => x) := by
   have hlt : M < M + 1 := lt_add_of_pos_right M zero_lt_one
   exact (not_lt_of_ge hle) hlt
 
--- Слайд 27. Самостоятельно: прибавляем константу
+-- Слайд 30. Самостоятельно: прибавляем константу
 -- Докажите BoundedAbove (fun x => f x + c), если hf : BoundedAbove f и c : ℝ.
 -- Сначала выберите границу явно, затем попробуйте применить sumBound и constBound.
 
--- Слайд 28. Проверяем решения
+-- Слайд 31. Проверяем решения
 example (hf : BoundedAbove f) (c : ℝ) :
     BoundedAbove (fun x => f x + c) := by
   obtain ⟨M, hM⟩ := hf
