@@ -91,7 +91,7 @@ window.onload = async () => {
       });
     }
     // Add hovers
-    const versoDocData = await (fetch("-verso-docs.json").then((resp) => resp.json()));
+    const versoDocData = await (fetch(document.getElementById("verso-docs").href).then((resp) => resp.json()));
 
     function hideParentTooltips(element) {
       let parent = element.parentElement;

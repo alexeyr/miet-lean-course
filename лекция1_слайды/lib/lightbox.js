@@ -17,7 +17,7 @@
 
     function init() {
         // Fetch the hover-docs JSON (may already be cached by panel.js)
-        fetch("-verso-docs.json")
+        fetch(document.getElementById("verso-docs").href)
             .then(function (r) {
                 return r.ok ? r.json() : {};
             })

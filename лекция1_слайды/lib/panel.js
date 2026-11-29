@@ -13,7 +13,7 @@
 
     function init() {
         // Fetch the hover-docs JSON
-        fetch("-verso-docs.json")
+        fetch(document.getElementById("verso-docs").href)
             .then(function (r) {
                 return r.ok ? r.json() : {};
             })

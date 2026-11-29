@@ -21,17 +21,22 @@ namespace LectureOneSlides
 
 # Установка Lean в VS Code или VSCodium
 
+```lean -show
+-- Для файла примеров
+-- Откройте папку курса в редакторе, затем этот файл.
+```
+
+1. Клонируйте [репозиторий курса](https://github.com/alexeyr/miet-lean-course) или скачайте архив через _Code → Download ZIP_ и распакуйте его.
 1. Установите [VS Code](https://code.visualstudio.com/download) и [расширение Lean 4](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4). Можно выбрать [VSCodium](https://vscodium.com/) и установить [то же расширение из Open VSX](https://open-vsx.org/extension/leanprover/lean4).
-1. Скачайте [репозиторий курса](https://github.com/alexeyr/miet-lean-course) через _Code → Download ZIP_ и распакуйте архив (или клонируйте репозиторий). Через _File → Open Folder_ откройте папку с `lakefile.toml`.
-1. Откройте `Лекция1.lean`. Для установки Lean выберите в меню ∀ пункт _Documentation → Show Setup Guide_.
-1. В терминале редактора выполните команду `lake exe cache get` с аргументами, указанными в начале `Лекция1.lean`.
+1. Через _File → Open Folder_ откройте папку с `lakefile.toml`, затем откройте `лекция1_примеры.lean`. Для установки Lean выберите в меню ∀ пункт _Documentation → Show Setup Guide_.
+1. В терминале редактора выполните команду `lake exe cache get` с аргументами, указанными в начале `лекция1_примеры.lean`.
 
 Пока идёт загрузка, можно работать в [Lean Playground](https://live.lean-lang.org/).
 [Инструкция по установке](https://lean-lang.org/install/)
 
 # Первые команды в Lean Playground
 
-В [Lean Playground](https://live.lean-lang.org/) выберите среду с Mathlib и начните с `import Mathlib`. В файле курса `Лекция1.lean` найдите комментарий «Слайд 2».
+В [Lean Playground](https://live.lean-lang.org/) выберите среду с Mathlib и начните с `import Mathlib`. В файле курса `лекция1_примеры.lean` найдите комментарий «Слайд 2».
 
 В редакторе поставьте курсор на команду. На слайде щёлкните по `#eval` или `+`, чтобы открыть панель Lean.
 
@@ -67,7 +72,7 @@ namespace LectureOneSlides
 
 При `import Mathlib` Lean выводит тип {lean}`Nat` как {lean}`ℕ`.
 
-При наведении на выражение виден его тип, а на имя — ещё и документация, если она есть.
+В редакторе наведите курсор на `+`, чтобы увидеть тип суммы и описание операции.
 :::
 ::::
 
@@ -111,6 +116,11 @@ end
 
 Какой тип и какое значение получит каждое выражение?
 
+```lean -show
+-- Для файла примеров
+#check (2 : Int) - 7
+```
+
 ```lean -stretch
 #eval (2 : Int) - 7
 ```
@@ -119,6 +129,11 @@ end
 {leanResult}`-5 : Int`
 
 Тип первого операнда задаёт тип второго: здесь {lean (type := "Int")}`7` имеет тип {lean}`Int`.
+
+```lean -show
+-- Для файла примеров
+#check 2 - 7
+```
 
 ```lean -stretch
 #eval 2 - 7
@@ -294,6 +309,13 @@ theorem twice_addOne_3  : twice addOne 3 = 5 := by rfl
 * Обе записи требуют доказательства. `example` анонимен, а `theorem` даёт теореме имя. В следующих доказательствах можно сослаться на {lean}`twice_addOne_3`.
 :::
 
+```lean -show
+-- Для файла примеров
+example : twice addOne 3 = 5 := twice_addOne_3
+
+-- Замените 5 на 6 в #check и в формулировке теоремы. Что примет Lean?
+```
+
 # Из чего состоит доказательство
 
 ```lean -stretch
@@ -318,6 +340,11 @@ end
 `by` открывает блок тактик. Тактика `rfl` закрывает равенство, если обе стороны совпадают с точностью до вычисления. Здесь достаточно раскрыть определение {lean}`addOne`.
 
 # Читаем цель в InfoView
+
+```lean -show
+-- Для файла примеров
+-- Поставьте курсор перед sorry, чтобы увидеть цель, затем замените sorry на rfl.
+```
 
 ```lean -stretch
 example (n : Nat) : addOne n = n + 1 := by
@@ -412,6 +439,11 @@ end
 
 # Когда утверждение верно, а шаг не проходит
 
+```lean -show
+-- Для файла примеров
+-- Раскомментируйте неудачную попытку и прочитайте сообщение Lean.
+```
+
 ```lean +error -stretch
 example (a b : Nat) : a + b = b + a := by
   rfl
@@ -499,6 +531,12 @@ example (a b : ℝ) :
 
 {lean}`Fin 2` — тип с двумя значениями: 0 и 1. Первый {lean}`Fin 2` задаёт индексы строк, второй — столбцов. Получается вещественная матрица $`2\times2`.
 :::
+
+```lean -show
+-- Для файла примеров
+-- Верна ли эта формула для A B : Matrix (Fin 2) (Fin 2) ℝ?
+-- Строки и столбцы индексируются значениями типа Fin 2: 0 и 1.
+```
 
 # Самостоятельно: два способа прибавить четыре
 

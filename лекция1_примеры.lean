@@ -1,11 +1,12 @@
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Matrix.Defs
 
 /-! # Лекция 1. Вычисления, утверждения и доказательства
 
 Чтобы подготовить примеры, выполните в папке курса:
-`lake exe cache get Mathlib.Basic.Real.Basic Mathlib.Tactic.Ring`.
-Откройте этот файл и поставьте курсор на команду или шаг доказательства.
+`lake exe cache get Mathlib.Basic.Real.Basic Mathlib.Tactic.Ring Mathlib.LinearAlgebra.Matrix.Defs`.
+Поставьте курсор на команду или шаг доказательства.
 -/
 
 namespace Lecture1
@@ -15,24 +16,29 @@ namespace Lecture1
 
 -- Слайд 2. Первые команды в Lean Playground
 #eval 2 + 3 * 4
+
 #eval (2 + 3) * 4
+
 #check (2 + 3) * 4
 
 -- Слайд 3. Выражения, типы и универсумы
-#check Nat     -- Nat : Type
-#check Type    -- Type : Type 1
+#check Nat
+
+#check Type
 
 -- Слайд 4. Вычитание и типы операндов
 #check (2 : Int) - 7
+
 #eval (2 : Int) - 7
 
 #check 2 - 7
+
 #eval 2 - 7
 
 #eval (2 : Nat) - (7 : Int)
 
 -- Слайд 5. Приведение типов
-#check (2 : Nat) - (7 : Int)  -- ↑2 - 7 : ℤ
+#check (2 : Nat) - (7 : Int)
 
 -- Слайд 6. Определение функции
 def addOne (n : Nat) : Nat :=
@@ -64,15 +70,16 @@ def twice {α : Type} (f : α → α) (x : α) : α :=
 
 #eval twice addOne 10
 #eval twice (fun b => !b) true
+
 #eval twice (α := Nat) addOne 10
 
 -- Слайд 11. Что именно проверяет Lean?
 #eval twice addOne 3 = 5
-#check twice addOne 3 = 5
-example : twice addOne 3 = 5 := by
-  rfl
 
-theorem twice_addOne_3 : twice addOne 3 = 5 := by rfl
+#check twice addOne 3 = 5
+
+example                 : twice addOne 3 = 5 := by rfl
+theorem twice_addOne_3  : twice addOne 3 = 5 := by rfl
 
 example : twice addOne 3 = 5 := twice_addOne_3
 
@@ -83,8 +90,11 @@ example (n : Nat) : addOne n = n + 1 := by
   rfl
 
 -- Слайд 13. Читаем цель в InfoView
--- Замените rfl на sorry и прочитайте предупреждение. Поставьте курсор
--- перед sorry, чтобы увидеть цель, затем верните rfl.
+-- Поставьте курсор перед sorry, чтобы увидеть цель, затем замените sorry на rfl.
+
+example (n : Nat) : addOne n = n + 1 := by
+  sorry
+
 example (n : Nat) : addOne n = n + 1 := by
   rfl
 
@@ -98,16 +108,23 @@ example {α : Type} (f : α → α) (x : α) :
 #eval addOne 3
 
 -- Слайд 16. Когда утверждение верно, а шаг не проходит
+-- Раскомментируйте неудачную попытку и прочитайте сообщение Lean.
+
+-- example (a b : Nat) : a + b = b + a := by
+--   rfl
+
 example (a b : Nat) : a + b = b + a := by
-  -- Попробуйте заменить следующую строку на rfl и прочитать сообщение Lean.
   exact Nat.add_comm a b
 
 -- Слайд 17. Как переписать выражение с помощью rw?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := by
-  rw [pow_two, add_mul, mul_add, mul_add, mul_comm b a,
+  rw [pow_two]
+  rw [add_mul, mul_add, mul_add, mul_comm b a,
       pow_two, pow_two, two_mul, add_mul,
       ← add_assoc, add_assoc (a * a)]
+
+theorem pow_two (x : ℝ) : x ^ 2 = x * x := _root_.pow_two x
 
 -- Слайд 18. Как не перечислять все равенства?
 example (a b : ℝ) :
@@ -119,6 +136,7 @@ example (a b : ℝ) :
 
 -- Слайд 19. Самостоятельно: два способа прибавить четыре
 def addTwo (n : Nat) : Nat := n + 2
+
 #eval twice addTwo 5
 
 -- Слайд 20. Проверяем решения

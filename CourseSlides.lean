@@ -62,6 +62,10 @@ def config (dir : System.FilePath) : VersoSlides.Config :=
         .reveal .lean-input code { color: var(--verso-code-var-color); font-weight: bold; }
         .reveal p { margin: .32em 0; }
         .reveal .slides p.fragment { transition: none; will-change: auto; }
+        .reveal-print .code-with-panel { display: block; }
+        .reveal-print .code-with-panel > code.hl.lean.block { width: 100%; }
+        .reveal-print .code-with-panel .panel-cell,
+        .reveal-print .code-with-panel .panel-divider { display: none; }
       "⟩ }] }
 
 end CourseSlides
