@@ -34,6 +34,12 @@ def config (dir : System.FilePath) : VersoSlides.Config :=
       document.addEventListener('DOMContentLoaded', () => {
         for (const slide of document.querySelectorAll('.reveal .slides section:not(:has(section))')) {
           for (const inline of slide.querySelectorAll('code.lean-tactic')) {
+            const keyword = Array.from(slide.querySelectorAll('code.block .keyword[data-verso-hover]'))
+              .find(token => token.textContent === inline.textContent);
+            if (keyword) {
+              inline.replaceChildren(keyword.cloneNode(true));
+              continue;
+            }
             for (const tactic of slide.querySelectorAll('code.block .tactic')) {
               const snippet = tactic.cloneNode(true);
               snippet.querySelectorAll('.tactic-state').forEach(state => state.remove());

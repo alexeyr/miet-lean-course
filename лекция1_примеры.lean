@@ -126,7 +126,23 @@ example (a b : ℝ) :
 
 theorem pow_two (x : ℝ) : x ^ 2 = x * x := _root_.pow_two x
 
--- Слайд 18. Как не перечислять все равенства?
+-- Слайд 18. Как применить каждое правило столько раз, сколько нужно?
+example (a b : ℝ) :
+    (a + b)^2 = a^2 + 2*a*b + b^2 := by
+  simp [pow_two, add_mul, mul_add, two_mul,
+    mul_comm b a, add_assoc]
+
+-- Слайд 19. Как записать вычисление цепочкой равенств?
+example (a b : ℝ) :
+    (a + b)^2 = a^2 + 2*a*b + b^2 := calc
+  (a + b)^2 = (a + b) * (a + b) := pow_two _
+  _ = a*a + a*b + (b*a + b*b) := by
+    rw [add_mul, mul_add, mul_add]
+  _ = a^2 + 2*a*b + b^2 := by
+    simp [pow_two, two_mul, add_mul,
+      mul_comm b a, add_assoc]
+
+-- Слайд 20. Как не перечислять все равенства?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := by
   ring
@@ -134,12 +150,12 @@ example (a b : ℝ) :
 -- Верна ли эта формула для A B : Matrix (Fin 2) (Fin 2) ℝ?
 -- Строки и столбцы индексируются значениями типа Fin 2: 0 и 1.
 
--- Слайд 19. Самостоятельно: два способа прибавить четыре
+-- Слайд 21. Самостоятельно: два способа прибавить четыре
 def addTwo (n : Nat) : Nat := n + 2
 
 #eval twice addTwo 5
 
--- Слайд 20. Проверяем решения
+-- Слайд 22. Проверяем решения
 example (n : Nat) :
     twice addTwo n = (n + 2) + 2 := by
   rfl
