@@ -118,6 +118,8 @@ example {α : Type} (f : α → α) (x : α) :
 example (a b : Nat) : a + b = b + a := by
   exact Nat.add_comm a b
 
+example (a b : Nat) : a + b = b + a := by ac_rfl
+
 -- Слайд 17. Как переписать выражение с помощью rw?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := by

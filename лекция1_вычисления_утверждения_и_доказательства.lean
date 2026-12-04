@@ -465,7 +465,7 @@ set_option linter.unusedVariables false
 variable (a b : Nat)
 ```
 
-`rfl` закрывает цель, когда обе стороны совпадают после вычисления. При произвольных {lean}`a` и {lean}`b` выражения {lean}`a + b` и {lean}`b + a` остаются разными.
+{leanTactic}`rfl` закрывает цель, когда обе стороны совпадают после вычисления. При произвольных {lean}`a` и {lean}`b` выражения {lean}`a + b` и {lean}`b + a` остаются разными.
 
 ```lean -show
 end
@@ -486,12 +486,20 @@ set_option linter.unusedVariables false
 variable (a b : Nat)
 ```
 
-Теорема о коммутативности даёт {lean}`Nat.add_comm a b` типа {lean}`a + b = b + a`. Тактика `exact` закрывает цель этим доказательством.
+Теорема о коммутативности даёт {lean}`Nat.add_comm a b` типа {lean}`a + b = b + a`. Тактика {leanTactic}`exact` закрывает цель этим доказательством.
 
 ```lean -show
 end
 ```
 
+:::
+
+:::fragment
+```lean -stretch
+/- !hide -/ example (a b : Nat) : a + b = b + a := /- !end hide -/ by ac_rfl
+```
+
+Эту же цель закрывает {leanTactic}`ac_rfl`: при сравнении выражений тактика учитывает ассоциативность и коммутативность сложения.
 :::
 
 # Как переписать выражение с помощью rw?
