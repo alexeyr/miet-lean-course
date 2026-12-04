@@ -64,6 +64,8 @@ def twiceNat (f : Nat → Nat) (x : Nat) : Nat :=
 #eval twiceNat (fun n => n * 2) 3
 #eval twiceNat (fun n => n + n + 1) 3
 
+#eval twiceNat (· + 1) 3
+
 -- Слайд 10. Какой тип нужен для двукратного применения?
 def twice {α : Type} (f : α → α) (x : α) : α :=
   f (f x)

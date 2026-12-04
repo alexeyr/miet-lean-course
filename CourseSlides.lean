@@ -72,6 +72,7 @@ def config (dir : System.FilePath) : VersoSlides.Config :=
           --verso-code-comment-color: #a5accb;
         }
         .reveal .slides code.hl.lean.inline { background-color: var(--r-background-color); }
+        .reveal code.lean-tactic .tactic { vertical-align: baseline; }
         .reveal .slides section { text-align: left; }
         .reveal .slides h1, .reveal .slides h2 {
           font-family: inherit; font-size: 1.48em; font-weight: normal;

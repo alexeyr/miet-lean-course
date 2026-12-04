@@ -1,0 +1,31 @@
+
+        .reveal {
+          font-size: 32px; font-family: Verdana, Arial, sans-serif;
+          --verso-code-keyword-color: #ff79c6;
+          --verso-code-const-color: #8be9fd;
+          --verso-code-var-color: #50fa7b;
+          --verso-code-comment-color: #a5accb;
+        }
+        .reveal .slides code.hl.lean.inline { background-color: var(--r-background-color); }
+        .reveal code.lean-tactic .tactic { vertical-align: baseline; }
+        .reveal .slides section { text-align: left; }
+        .reveal .slides h1, .reveal .slides h2 {
+          font-family: inherit; font-size: 1.48em; font-weight: normal;
+          text-transform: none; color: var(--r-heading-color);
+        }
+        .reveal .lean-result code { color: var(--verso-code-var-color); font-family: monospace; }
+        .reveal section:has(.lean-result) .command-output { display: none; }
+        .reveal .slides pre:not(.code-with-panel pre),
+        .reveal .slides code.hl.lean.block,
+        .reveal .slides .info-panel { font-size: 32px; }
+        .reveal .slides .code-with-panel .token[data-verso-hover]:hover {
+          background-color: #44475a;
+        }
+        .reveal .lean-input code { color: var(--verso-code-var-color); font-weight: bold; }
+        .reveal p { margin: .32em 0; }
+        .reveal .slides p.fragment { transition: none; will-change: auto; }
+        .reveal-print .code-with-panel { display: block; }
+        .reveal-print .code-with-panel > code.hl.lean.block { width: 100%; }
+        .reveal-print .code-with-panel .panel-cell,
+        .reveal-print .code-with-panel .panel-divider { display: none; }
+      

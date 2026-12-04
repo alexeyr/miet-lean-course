@@ -22,6 +22,15 @@ name = "lecture2-slides"
 root = "«лекция2_слайды»"
 allowNonModules = true
 
+[[lean_lib]]
+name = "лекция3_рекурсия_равенства_и_структурная_индукция"
+allowNonModules = true
+
+[[lean_exe]]
+name = "lecture3-slides"
+root = "«лекция3_слайды»"
+allowNonModules = true
+
 [[require]]
 name = "verso-slides"
 git = "https://github.com/leanprover/verso-slides"

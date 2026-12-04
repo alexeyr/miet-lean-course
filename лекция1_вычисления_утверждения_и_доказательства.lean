@@ -253,6 +253,14 @@ def twiceNat (f : Nat → Nat) (x : Nat) : Nat :=
 Получим {leanResult}`7`, затем {leanResult}`15`.
 :::
 
+:::fragment
+Функцию {lean (type := "Nat → Nat")}`fun n => n + 1` можно записать короче: {lean (type := "Nat → Nat")}`(· + 1)`. Точка `·` обозначает место аргумента.
+
+```lean -stretch
+#eval twiceNat (· + 1) 3
+```
+:::
+
 # Какой тип нужен для двукратного применения?
 
 ```lean -stretch
