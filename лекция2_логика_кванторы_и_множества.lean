@@ -1040,10 +1040,11 @@ end
 
 # Что почитать и попробовать
 
-* [Theorem Proving in Lean 4, глава 3](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) — доказательства как термы, импликация и гипотезы.
-* [Глава 4 той же книги](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/) — всеобщность, существование и выбор свидетеля.
+* [Theorem Proving in Lean 4, глава 3 «Propositions and Proofs»](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) — доказательства как термы, импликация и гипотезы.
+* [Глава 4 «Quantifiers and Equality»](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/) — всеобщность, существование и выбор свидетеля.
+* [Глава 5 «Tactics»](https://lean-lang.org/theorem_proving_in_lean4/Tactics/) — построение доказательства по шагам и работа с подцелями.
 * [Logic and Proof, главы 3–10](https://leanprover-community.github.io/logic_and_proof/) — логика высказываний и логика первого порядка. Обратите внимание на [главу 5 «Classical Reasoning»](https://leanprover-community.github.io/logic_and_proof/classical_reasoning.html) о доказательстве от противного.
-* [Mathematics in Lean, раздел о логике](https://leanprover-community.github.io/mathematics_in_lean/C03_Logic.html) — задачи об оценках функций.
+* [Mathematics in Lean, глава 3 «Logic»](https://leanprover-community.github.io/mathematics_in_lean/C03_Logic.html) — задачи об оценках функций. [Глава 4 «Sets and Functions»](https://leanprover-community.github.io/mathematics_in_lean/C04_Sets_and_Functions.html) — множества и функции.
 
 ```lean -show
 section

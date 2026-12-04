@@ -655,8 +655,9 @@ set_option linter.unusedVariables false
 variable {α β γ : Type} (f : α → β) (g : β → γ) (xs : List α)
 ```
 
-* [Theorem Proving in Lean 4 — Induction and Recursion](https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/) — конструкторы, рекурсивные определения и индукция.
-* [Mathematics in Lean — Elementary Number Theory](https://leanprover-community.github.io/mathematics_in_lean/C05_Elementary_Number_Theory.html) — примеры индукции по натуральному числу.
+* [Theorem Proving in Lean 4, глава 7 «Inductive Types»](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/) — индуктивные типы, их конструкторы и принципы индукции.
+* [Глава 8 «Induction and Recursion»](https://lean-lang.org/theorem_proving_in_lean4/Induction-and-Recursion/) — конструкторы, рекурсивные определения и индукция.
+* [Mathematics in Lean, глава 5 «Elementary Number Theory»](https://leanprover-community.github.io/mathematics_in_lean/C05_Elementary_Number_Theory.html) — примеры индукции по натуральному числу.
 * [Xena Project — What is a quotient?](https://xenaproject.wordpress.com/2025/02/09/what-is-a-quotient/) — аксиоматическое описание фактор-типов.
 
 Дополнительная задача: докажите {lean}`mapL g (mapL f xs) = mapL (fun x => g (f x)) xs`. Сначала запишите гипотезу для хвоста, затем найдите её левую часть в цели.

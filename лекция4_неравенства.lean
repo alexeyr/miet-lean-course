@@ -329,8 +329,8 @@ example (a b : ℝ) : (a+b)^2 ≤ 2*(a^2+b^2) := by
 # Что почитать и попробовать
 
 * [Бином Ньютона в mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Nat/Choose/Sum.html#add_pow). Дополнительная задача: выпишите шаг индукции и найдите, где потребуется тождество Паскаля.
-* [Mathematics in Lean — Basics](https://leanprover-community.github.io/mathematics_in_lean/C02_Basics.html). В разделах об упорядоченных кольцах и неравенствах найдите другие применения неотрицательности квадрата.
-* [Theorem Proving in Lean 4 — Type Classes](https://lean-lang.org/theorem_proving_in_lean4/Type-Classes/). Сравните, как Lean подбирает операции и законы для натуральных, целых и вещественных чисел.
+* [Mathematics in Lean, глава 2 «Basics»](https://leanprover-community.github.io/mathematics_in_lean/C02_Basics.html). В разделах об упорядоченных кольцах и неравенствах найдите другие применения неотрицательности квадрата.
+* [Theorem Proving in Lean 4, глава 10 «Type Classes»](https://lean-lang.org/theorem_proving_in_lean4/Type-Classes/). Сравните, как Lean подбирает операции и законы для натуральных, целых и вещественных чисел.
 
 ```lean -show
 end LectureFourSlides

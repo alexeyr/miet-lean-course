@@ -677,7 +677,7 @@ set_option linter.unusedVariables false
 variable (α : Type)
 ```
 
-* [Theorem Proving in Lean 4, глава 2](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/). После лекции прочитайте разделы 2.1–2.4 о типах, функциях и вычислениях. Раздел 2.9 объясняет неявный аргумент {lean}`α` в нашем примере {name}`twice`.
+* [Theorem Proving in Lean 4, глава 2 «Dependent Type Theory»](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/). После лекции прочитайте разделы 2.1–2.4 о типах, функциях и вычислениях. Раздел 2.9 объясняет неявный аргумент {lean}`α` в нашем примере {name}`twice`.
 
 ```lean -show
 end
