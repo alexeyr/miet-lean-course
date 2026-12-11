@@ -83,6 +83,17 @@ example {R : Type} [Ring R] (a b : R) :
   rw [pow_two, add_mul, mul_add, mul_add]
 ```
 
+```lean -show
+section
+variable (R : Type)
+```
+
+Квадратные скобки обозначают параметр-экземпляр. Здесь {lean}`Ring R` задаёт операции и законы кольца на {lean}`R`. При выборе конкретного типа Lean сам ищет подходящий [экземпляр класса](https://lean-lang.org/doc/reference/latest/Type-Classes/).
+
+```lean -show
+end
+```
+
 :::fragment (index := 0)
 Для квадратных матриц это разложение тоже верно. Можно ли собрать два средних слагаемых?
 :::
@@ -101,7 +112,7 @@ example {R : Type} [CommRing R] (a b : R) :
 ```
 
 :::fragment (index := 0)
-Параметр в квадратных скобках задаёт структуру коммутативного кольца на типе. Тактика {leanTactic}`ring` использует законы этой структуры.
+Класс {name}`CommRing` дополнительно требует коммутативности умножения. Теперь тактика {leanTactic}`ring` может собрать два смешанных слагаемых.
 :::
 
 :::fragment
@@ -110,7 +121,61 @@ example {R : Type} [CommRing R] (a b : R) :
 #synth CommRing ℝ
 ```
 
-Lean сам подбирает экземпляр при подстановке конкретного типа. Так устроен [поиск экземпляров классов типов](https://lean-lang.org/doc/reference/latest/Type-Classes/).
+Обе команды показывают, какой экземпляр нашёл Lean.
+:::
+
+# Как объявить класс с законом?
+
+```lean -stretch
+class Involution (α : Type) where
+  act : α → α
+  act_act (x : α) : act (act x) = x
+```
+
+Инволюция — операция, которая при повторном применении возвращает исходное значение. Какую инволюцию на целых числах вы знаете?
+
+:::fragment (index := 0)
+```lean -stretch
+instance : Involution ℤ where
+  act x := -x
+  act_act x := neg_neg x
+```
+
+Экземпляр задаёт операцию и доказывает закон с помощью {name}`neg_neg`.
+:::
+
+:::fragment (index := 1)
+```lean -stretch
+#synth Involution ℤ
+#eval Involution.act (7 : ℤ)
+```
+
+Объявление экземпляра регистрирует его для поиска. Поэтому {lean}`Involution.act (7 : ℤ)` вычисляется в {leanResult}`-7`.
+:::
+
+# Как задать инволюцию для любого кольца?
+
+В любом кольце есть противоположный элемент, а лемма {name}`neg_neg` даёт нужный закон. Как обобщить экземпляр для целых чисел?
+
+:::fragment (index := 0)
+```lean -stretch
+instance ringInvolution {R : Type} [Ring R] : Involution R where
+  act x := -x
+  act_act x := neg_neg x
+```
+:::
+
+:::fragment (index := 1)
+```lean -stretch
+#synth Involution ℝ
+example (x : ℝ) : Involution.act x = -x := rfl
+```
+
+Чтобы получить {lean}`Involution ℝ`, Lean находит {lean}`Ring ℝ` и применяет {name}`ringInvolution`.
+:::
+
+:::fragment (index := 2)
+Какие свойства кольца мы использовали? Можно ли ослабить требование к типу? {fragment (index := 3)}[Для ответа на этот вопрос посмотрите на тип {name}`neg_neg`.]
 :::
 
 # Как оценить удвоенное произведение?
@@ -237,11 +302,11 @@ variable (a b c d : ℝ)
 
 Из {lean}`(a^2+b^2)*(c^2+d^2)` вычтем {lean}`(a*c+b*d)^2`. Какие слагаемые сократятся, если раскрыть скобки?
 
-:::fragment
-Останется {lean}`a^2*d^2 - 2*(a*d)*(b*c) + b^2*c^2`. Узнаёте квадрат разности?
+:::fragment (index := 0)
+Останется {lean}`a^2*d^2 - 2*(a*d)*(b*c) + b^2*c^2`. {fragment (index := 1)}[Узнаёте квадрат разности?]
 :::
 
-:::fragment
+:::fragment (index := 2)
 ```lean -stretch
 theorem gap_identity (a b c d : ℝ) :
     (a^2+b^2)*(c^2+d^2) - (a*c+b*d)^2 =
@@ -330,7 +395,8 @@ example (a b : ℝ) : (a+b)^2 ≤ 2*(a^2+b^2) := by
 
 * [Бином Ньютона в mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Nat/Choose/Sum.html#add_pow). Дополнительная задача: выпишите шаг индукции и найдите, где потребуется тождество Паскаля.
 * [Mathematics in Lean, глава 2 «Basics»](https://leanprover-community.github.io/mathematics_in_lean/C02_Basics.html). В разделах об упорядоченных кольцах и неравенствах найдите другие применения неотрицательности квадрата.
-* [Theorem Proving in Lean 4, глава 10 «Type Classes»](https://lean-lang.org/theorem_proving_in_lean4/Type-Classes/). Сравните, как Lean подбирает операции и законы для натуральных, целых и вещественных чисел.
+* [Theorem Proving in Lean 4, глава 10 «Type Classes»](https://lean-lang.org/theorem_proving_in_lean4/Type-Classes/). Как объявлять классы и экземпляры и как Lean находит экземпляр по типу.
+* [Классы типов для арифметических операций и сравнений](https://lean-lang.org/doc/reference/latest/Type-Classes/Basic-Classes/) в справочнике Lean.
 
 ```lean -show
 end LectureFourSlides
