@@ -1038,6 +1038,277 @@ example (hf : BoundedAbove f) (c : ℝ) :
 end
 ```
 
+# Как выбрать следующий шаг доказательства?
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable (P Q : Prop) (α : Type) (A : α → Prop) (a b : α) (hp : P) (hn : ¬ P)
+```
+
+```html
+<style>
+.reveal .tactic-cheatsheet { font-size: 0.94em; }
+.reveal .tactic-cheatsheet p { margin: 0; }
+.reveal .tactic-cheatsheet .hypothesis { display: inline-block; white-space: nowrap; }
+.reveal .tactic-cheatsheet tr > :first-child { min-width: 9.25em; white-space: nowrap; }
+.reveal .tactic-cheatsheet tr > :nth-child(2) { width: 39.5%; }
+.reveal .tactic-cheatsheet :is(td, th) { padding: .12em .5em; }
+</style>
+```
+
+::::class "tactic-cheatsheet"
+:::table +colHeaders +stripedRows (cellGap := "0.12em 0.6em")
+*
+  * Утверждение
+  * Если это цель
+  * Если это гипотеза $`h`
+*
+  * {lean}`True` [§ 3.3.3](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#negation-and-falsity)
+  * {leanTactic}`trivial`
+  * Можно пропустить
+*
+  * {lean}`False` [§ 3.3.3](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#negation-and-falsity)
+  * Для некоторого {lean}`P` получите {class "hypothesis"}[{lean}`hp` : {lean}`P`] и {class "hypothesis"}[{lean}`hn` : {lean}`¬ P`]. Затем {leanTactic}`exact hn hp`.
+  * {leanTactic}`cases h` закрывает любую цель
+*
+  * {lean}`P → Q` [§ 3.3](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#propositional-logic)
+  * {leanTactic}`intro hp`
+  * {leanTactic}`apply h` сводит цель {lean}`Q` к {lean}`P`
+*
+  * {lean}`¬ P` [§ 3.3.3](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#negation-and-falsity)
+  * {leanTactic}`intro hp`, цель — {lean}`False`
+  * {leanTactic}`apply h` сводит цель {lean}`False` к {lean}`P`
+*
+  * {lean}`P ∧ Q` [§ 3.3.1](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#conjunction)
+  * {leanTactic}`constructor`
+  * {leanTactic}`obtain ⟨hp, hq⟩ := h`
+*
+  * {lean}`P ∨ Q` [§ 3.3.2](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#disjunction)
+  * {leanTactic}`left` или {leanTactic}`right`
+  * {leanTactic}`cases h` — две ветви
+*
+  * {lean}`P ↔ Q` [§ 3.3.4](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/#logical-equivalence)
+  * {leanTactic}`constructor` — оба направления
+  * {leanTactic}`rw [h]` заменяет {lean}`P` на {lean}`Q`{html}`<br>`{leanTactic}`rw [← h]` заменяет {lean}`Q` на {lean}`P`
+*
+  * {lean}`∀ x, A x` [§ 4.1](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/#the-universal-quantifier)
+  * {leanTactic}`intro x`
+  * {leanTactic}`have ha := h a`
+*
+  * {lean}`∃ x, A x` [§ 4.4](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/#the-existential-quantifier)
+  * {leanTactic}`use a`
+  * {leanTactic}`obtain ⟨x, hx⟩ := h`
+*
+  * {lean}`a = b` [§ 4.2](https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/#equality)
+  * {leanTactic}`rfl`, если стороны равны по определению
+  * {leanTactic}`rw [h]` заменяет {lean}`a` на {lean}`b`{html}`<br>`{leanTactic}`rw [← h]` заменяет {lean}`b` на {lean}`a`
+
+:::
+::::
+
+:::notes
+```lean -stretch
+section
+variable {P Q : Prop} {α : Type} {A : α → Prop} {a b : α}
+
+example : True := by trivial
+example (h : False) : P := by cases h
+example (hp : P) (hn : ¬ P) : False := by
+  exact hn hp
+example : P → P := by
+  intro hp
+  exact hp
+example (h : P → Q) (hp : P) : Q := by
+  apply h
+  exact hp
+example (h : ¬ P) (hp : P) : False := by
+  apply h
+  exact hp
+example (h : P ∧ Q) : Q ∧ P := by
+  obtain ⟨hp, hq⟩ := h
+  constructor
+  · exact hq
+  · exact hp
+example (h : P ∨ Q) : Q ∨ P := by
+  cases h with
+  | inl hp => right; exact hp
+  | inr hq => left; exact hq
+example (h : P ↔ Q) (hq : Q) : P := by
+  rw [h]
+  exact hq
+example (h : P ↔ Q) (hp : P) : Q := by
+  rw [← h]
+  exact hp
+example (h : ∀ x, A x) (a b : α) : A a ∧ A b := by
+  have ha := h a
+  exact ⟨ha, h b⟩
+example (h : ∃ x, A x) : ∃ x, A x := by
+  obtain ⟨x, hx⟩ := h
+  use x
+example (a : α) (ha : A a) : ∃ x, A x := by
+  use a
+example (h : a = b) (hb : A b) : A a := by
+  rw [h]
+  exact hb
+example : ∀ x : α, x = x := by
+  intro x
+  rfl
+end
+```
+:::
+
+```lean -show
+end
+```
+
+# Как записать доказательство термом?
+
+```lean -show
+section
+set_option linter.unusedVariables false
+variable {P Q R : Prop} {α : Type} {A : α → Prop} {a b : α}
+variable (hr : R) (hp : P) (hq : Q) (hn : ¬ P) (hf : False) (ha : A a)
+variable (hpq : P → Q) (hqp : Q → P) (hAnd : P ∧ Q) (hOr : P ∨ Q) (hIff : P ↔ Q)
+variable (hAll : ∀ x, A x) (hEx : ∃ x, A x) (he : a = b)
+```
+
+Запись {lean}`‹Q›` ищет в контексте доказательство утверждения {lean}`Q`. Если поиск не удался, постройте его сами. Можно пока оставить пропуск `?_` или дать ему имя, например `?proveQ`.
+
+::::class "tactic-cheatsheet"
+:::table +colHeaders +stripedRows (cellGap := "0.12em 0.6em")
+*
+  * Утверждение
+  * Построить доказательство
+  * Если это гипотеза $`h`
+*
+  * {lean}`True`
+  * {lean}`True.intro`
+  * Можно пропустить
+*
+  * {lean}`False`
+  * {lean}`‹¬ P› ‹P›` для некоторого {lean}`P`
+
+    ```lean -show
+    section
+    variable (h : False)
+    ```
+  * {lean (type := "R")}`False.elim h`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`P → Q`
+  * {lean (type := "P → Q")}`fun hp => ‹Q›`
+
+    ```lean -show
+    section
+    variable (h : P → Q)
+    ```
+  * {lean}`h ‹P›`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`¬ P`
+  * {lean (type := "¬ P")}`fun hp => ‹False›`
+
+    ```lean -show
+    section
+    variable (h : ¬ P)
+    ```
+  * {lean}`h ‹P›`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`P ∧ Q`
+  * {lean (type := "P ∧ Q")}`⟨‹P›, ‹Q›⟩`
+
+    ```lean -show
+    section
+    variable (h : P ∧ Q)
+    ```
+  * {lean}`h.left`, {lean}`h.right`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`P ∨ Q`
+  * {lean (type := "P ∨ Q")}`.inl ‹P›` или {lean (type := "P ∨ Q")}`.inr ‹Q›`
+
+    ```lean -show
+    section
+    variable (h : P ∨ Q)
+    ```
+  * {lean (type := "R")}`h.elim (fun hp => ‹R›) (fun hq => ‹R›)`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`P ↔ Q`
+  * {lean (type := "P ↔ Q")}`⟨‹P → Q›, ‹Q → P›⟩`
+
+    ```lean -show
+    section
+    variable (h : P ↔ Q)
+    ```
+  * {lean}`h.mp`, {lean}`h.mpr`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`∀ x, A x`
+  * {lean (type := "∀ x, A x")}`fun x =>/- !hide -/ have hx := hAll x; /- !end hide -/ ‹A x›`
+
+    ```lean -show
+    section
+    variable (h : ∀ x, A x)
+    ```
+  * {lean}`h a`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`∃ x, A x`
+  * {lean (type := "∃ x, A x")}`⟨a, ‹A a›⟩`
+
+    ```lean -show
+    section
+    variable (h : ∃ x, A x)
+    ```
+  * {lean (type := "R")}`h.elim (fun x hx => ‹R›)`
+
+    ```lean -show
+    end
+    ```
+*
+  * {lean}`a = b`
+  * {lean (type := "a = a")}`rfl`, если стороны равны по определению
+
+    ```lean -show
+    section
+    variable (h : a = b)
+    ```
+  * {lean (type := "A b")}`h ▸ ‹A a›` имеет тип {lean}`A b`
+
+    ```lean -show
+    end
+    ```
+:::
+::::
+
+```lean -show
+end
+```
+
 # Что почитать и попробовать
 
 * [Theorem Proving in Lean 4, глава 3 «Propositions and Proofs»](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) — доказательства как термы, импликация и гипотезы.

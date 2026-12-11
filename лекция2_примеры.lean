@@ -233,4 +233,52 @@ example (hf : BoundedAbove f) (c : ℝ) :
 
 end
 
+-- Слайд 32. Как выбрать следующий шаг доказательства?
+section
+variable {P Q : Prop} {α : Type} {A : α → Prop} {a b : α}
+
+example : True := by trivial
+example (h : False) : P := by cases h
+example (hp : P) (hn : ¬ P) : False := by
+  exact hn hp
+example : P → P := by
+  intro hp
+  exact hp
+example (h : P → Q) (hp : P) : Q := by
+  apply h
+  exact hp
+example (h : ¬ P) (hp : P) : False := by
+  apply h
+  exact hp
+example (h : P ∧ Q) : Q ∧ P := by
+  obtain ⟨hp, hq⟩ := h
+  constructor
+  · exact hq
+  · exact hp
+example (h : P ∨ Q) : Q ∨ P := by
+  cases h with
+  | inl hp => right; exact hp
+  | inr hq => left; exact hq
+example (h : P ↔ Q) (hq : Q) : P := by
+  rw [h]
+  exact hq
+example (h : P ↔ Q) (hp : P) : Q := by
+  rw [← h]
+  exact hp
+example (h : ∀ x, A x) (a b : α) : A a ∧ A b := by
+  have ha := h a
+  exact ⟨ha, h b⟩
+example (h : ∃ x, A x) : ∃ x, A x := by
+  obtain ⟨x, hx⟩ := h
+  use x
+example (a : α) (ha : A a) : ∃ x, A x := by
+  use a
+example (h : a = b) (hb : A b) : A a := by
+  rw [h]
+  exact hb
+example : ∀ x : α, x = x := by
+  intro x
+  rfl
+end
+
 end Lecture2
