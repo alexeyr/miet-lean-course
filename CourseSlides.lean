@@ -54,9 +54,13 @@ def config (dir : System.FilePath) : VersoSlides.Config :=
             const id = token.dataset.versoHover;
             targets.set(symbol, targets.has(symbol) && targets.get(symbol) !== id ? null : id);
           }
-          for (const op of slide.querySelectorAll('.operator:not([data-verso-hover])')) {
-            const id = targets.get(op.textContent);
-            if (id) op.dataset.versoHover = id;
+          // Verso renders the neighborhood notation as unknown. Use its
+          // elaborated declaration on this slide when one is available.
+          const nhds = slide.querySelector('.const[data-binding=const-nhds][data-verso-hover]');
+          if (nhds && !targets.has('𝓝')) targets.set('𝓝', nhds.dataset.versoHover);
+          for (const token of slide.querySelectorAll('code :is(.operator, .unknown):not([data-verso-hover])')) {
+            const id = targets.get(token.textContent);
+            if (id) token.dataset.versoHover = id;
           }
         }
       });

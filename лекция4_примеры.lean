@@ -1,12 +1,12 @@
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
+import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
-/-! # Лекция 4. Неравенства над ℝ
+/-! # Лекция 4. Алгебраические структуры и предел последовательности
 
 Чтобы подготовить примеры, выполните в папке курса:
-`lake exe cache get Mathlib.Basic.Real.Basic Mathlib.Data.Nat.Choose.Sum Mathlib.Tactic.Ring Mathlib.Tactic.Linarith`.
+`lake exe cache get Mathlib.Basic.Real.Basic Mathlib.Data.Nat.Choose.Sum Mathlib.Tactic.Ring Mathlib.Topology.MetricSpace.Pseudo.Defs`.
 Поставьте курсор на команду или шаг доказательства.
 -/
 
@@ -59,55 +59,109 @@ instance ringInvolution {R : Type} [Ring R] : Involution R where
 #synth Involution ℝ
 example (x : ℝ) : Involution.act x = -x := rfl
 
--- Слайд 7. Как оценить удвоенное произведение?
-example (x y : ℝ) : 0 ≤ y - x ↔ x ≤ y := sub_nonneg
+-- Слайд 8. Что означает верхняя граница для модуля?
+example (t M : ℝ) : |t| ≤ M ↔ t ≤ M ∧ -t ≤ M :=
+  abs_le'
 
--- Слайд 8. Почему разность неотрицательна?
-example (a b : ℝ) :
-    a^2 + b^2 - 2*a*b = (a-b)^2 := by ring
+-- Слайд 9. Доказываем неравенство треугольника
+theorem triangle (x y : ℝ) : |x+y| ≤ |x| + |y| := by
+  apply abs_le'.mpr
+  constructor
+  · exact add_le_add (le_abs_self x) (le_abs_self y)
+  · simpa only [neg_add] using
+      add_le_add (neg_le_abs x) (neg_le_abs y)
 
-example (a b : ℝ) : 0 ≤ (a-b)^2 := sq_nonneg (a-b)
+example (x y : ℝ) : -(x+y) ≤ |x|+|y| := by
+  simp only [neg_add]
+  exact add_le_add (neg_le_abs x) (neg_le_abs y)
 
--- Слайд 9. Собираем доказательство оценки
-theorem two_mul_bound (a b : ℝ) :
-    2*a*b ≤ a^2 + b^2 := by
-  apply sub_nonneg.mp
+-- Слайд 10. Две ошибки в одной оценке
+example (x y a b : ℝ) :
+    |(x+y)-(a+b)| ≤ |x-a| + |y-b| := by
+  have h : (x+y)-(a+b) = (x-a)+(y-b) := by ring
+  rw [h]
+  exact abs_add_le _ _
+
+-- Слайд 11. Самостоятельно: через промежуточную точку
+example (x y z : ℝ) : |x-y| ≤ |x-z| + |z-y| := by
   calc
-    0 ≤ (a-b)^2 := sq_nonneg _
-    _ = a^2 + b^2 - 2*a*b := by ring
+    |x-y| = |(x-z)+(z-y)| := by
+      rw [sub_add_sub_cancel]
+    _ ≤ _ := abs_add_le _ _
 
--- Слайд 10. Какие шаги может взять на себя автоматизация?
-example (a b : ℝ) : 2*a*b ≤ a^2 + b^2 := by
-  nlinarith [sq_nonneg (a-b)]
+-- Слайд 13. Записываем определение
+def SeqConverges (u : ℕ → ℝ) (a : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ,
+    ∀ n ≥ N, |u n - a| < ε
 
--- Слайд 11. Две пары вещественных чисел
-#eval (1^2 + 2^2) * (3^2 + 4^2)
+-- Слайд 14. Переводим расстояние в принадлежность
+example (x a ε : ℝ) :
+    |x - a| < ε ↔
+      x ∈ Set.Ioo (a - ε) (a + ε) :=
+  calc
+    |x - a| < ε ↔ x ∈ Metric.ball a ε := Iff.rfl
+    _ ↔ x ∈ Set.Ioo (a - ε) (a + ε) := by
+      rw [Real.ball_eq_Ioo]
 
--- Слайд 12. Как найти квадрат в общем случае?
-theorem gap_identity (a b c d : ℝ) :
-    (a^2+b^2)*(c^2+d^2) - (a*c+b*d)^2 =
-      (a*d-b*c)^2 := by ring
+-- Слайд 16. Как тот же предел записан в mathlib?
+open Filter Topology
 
--- Слайд 13. Неравенство Коши — Буняковского
-theorem cauchy_two (a b c d : ℝ) :
-    (a*c+b*d)^2 ≤ (a^2+b^2)*(c^2+d^2) := by
-  apply sub_nonneg.mp
-  rw [gap_identity]
-  exact sq_nonneg _
+example (u : ℕ → ℝ) (a : ℝ) :
+    Tendsto u atTop (𝓝 a) ↔ SeqConverges u a :=
+  Metric.tendsto_atTop
 
--- Слайд 14. Когда достигается равенство?
-example (a b c d : ℝ) :
-    (a*c+b*d)^2 = (a^2+b^2)*(c^2+d^2) ↔
-      a*d = b*c := by
-  rw [eq_comm (a := (a*c+b*d)^2), ← sub_eq_zero,
-      gap_identity, sq_eq_zero_iff, sub_eq_zero]
+-- Слайд 18. Переводим рассуждение в Lean
+theorem const_converges (a : ℝ) :
+    SeqConverges (fun _ => a) a := by
+  intro ε hε
+  use 0
+  intro n _
+  simpa using hε
 
--- Слайд 15. Проверьте два крайних случая
-example (a b : ℝ) : a*b = b*a := mul_comm _ _
-example (a b : ℝ) : a*(-b) + b*a = 0 := by ring
+-- Слайд 19. Что даёт гипотеза о сходимости?
+example (u : ℕ → ℝ) (a ε : ℝ)
+    (hu : SeqConverges u a) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n ≥ N, |u n - a| < ε :=
+  hu ε hε
 
--- Слайд 16. Самостоятельно: ещё одна оценка
-example (a b : ℝ) : (a+b)^2 ≤ 2*(a^2+b^2) := by
-  nlinarith [two_mul_bound a b]
+-- Слайд 20. Сдвигаем последовательность
+example (x a c : ℝ) :
+    (x + c) - (a + c) = x - a :=
+  add_sub_add_right_eq_sub x a c
+
+-- Слайд 21. Формулируем и доказываем теорему о сдвиге
+theorem shift_converges (u : ℕ → ℝ) (a c : ℝ)
+    (hu : SeqConverges u a) :
+    SeqConverges (fun n => u n + c) (a + c) := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := hu ε hε
+  use N
+  intro n hn
+  simpa using hN n hn
+
+-- Слайд 22. Самостоятельно: один произвольный первый член
+def changeFirst (a c : ℝ) (n : ℕ) : ℝ :=
+  if n = 0 then c else a
+
+-- Слайд 23. Проверяем решение
+example (a c : ℝ) :
+    SeqConverges (changeFirst a c) a := by
+  intro ε hε
+  use 1
+  intro n hn
+  have hn0 : n ≠ 0 := Nat.ne_of_gt hn
+  simpa [changeFirst, hn0] using hε
+
+-- Слайд 25. Дополнительные задачи на дом
+-- Дополнительная задача: докажите сходимость, выбрав порог из гипотезы.
+-- example (u : ℕ → ℝ) (a : ℝ) (h : ∃ K : ℕ, ∀ n ≥ K, u n = a) :
+--     SeqConverges u a := by
+--   sorry
+
+-- Запишите доказательство теоремы о пределе суммы по плану с лекции.
+-- example (u v : ℕ → ℝ) (a b : ℝ)
+--     (hu : SeqConverges u a) (hv : SeqConverges v b) :
+--     SeqConverges (fun n => u n + v n) (a + b) := by
+--   sorry
 
 end Lecture4
