@@ -153,16 +153,15 @@ example (a c : ℝ) :
   have hn0 : n ≠ 0 := Nat.ne_of_gt hn
   simpa [changeFirst, hn0] using hε
 
--- Слайд 26. Дополнительные задачи на дом
--- Дополнительная задача: докажите сходимость, выбрав порог из гипотезы.
+-- Слайд 25. Дополнительные задачи на дом
+-- 1. Докажите сходимость, выбрав порог из гипотезы.
 -- example (u : ℕ → ℝ) (a : ℝ) (h : ∃ K : ℕ, ∀ n ≥ K, u n = a) :
 --     SeqConverges u a := by
 --   sorry
 
--- Запишите доказательство теоремы о пределе суммы по плану с лекции.
--- example (u v : ℕ → ℝ) (a b : ℝ)
---     (hu : SeqConverges u a) (hv : SeqConverges v b) :
---     SeqConverges (fun n => u n + v n) (a + b) := by
+-- 2. Умножение на константу
+-- example (u : ℕ → ℝ) (a c : ℝ) (hu : SeqConverges u a) :
+--     SeqConverges (fun n => c * u n) (c * a) := by
 --   sorry
 
 end Lecture4

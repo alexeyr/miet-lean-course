@@ -40,6 +40,15 @@ name = "lecture4-slides"
 root = "«лекция4_слайды»"
 allowNonModules = true
 
+[[lean_lib]]
+name = "лекция5_предел_суммы"
+allowNonModules = true
+
+[[lean_exe]]
+name = "lecture5-slides"
+root = "«лекция5_слайды»"
+allowNonModules = true
+
 [[require]]
 name = "verso-slides"
 git = "https://github.com/leanprover/verso-slides"

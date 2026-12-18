@@ -31,6 +31,7 @@ def extract_examples(source, number):
             flags = match[1].split()
             code = match[2].rstrip()
             code = re.sub(r"(?m)^[ \t]*-- !fragment\b[^\n]*\n", "", code)
+            code = re.sub(r"/- !fragment(?: \d+)? -/|/- !end fragment -/", "", code)
             if "-show" in flags:
                 if not code.startswith("-- Для файла примеров\n"):
                     continue
