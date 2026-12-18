@@ -516,6 +516,16 @@ example : ∀ x : ℝ, x ≤ x := by
 [Тактики поиска](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#library-search): {leanTactic}`apply?` может оставить подцели, а {leanTactic}`rw?` ищет правило для переписывания. В [Loogle](https://loogle.lean-lang.org/) можно искать по форме утверждения без открытой цели.
 :::
 
+:::notes
+```lean -stretch
+example (x : ℝ) : x ≤ x := by
+  apply?
+
+example (x y : ℝ) (h : x = y) : x + 1 = y + 1 := by
+  rw?
+```
+:::
+
 # Как использовать утверждение о всеобщности
 
 ```lean -show

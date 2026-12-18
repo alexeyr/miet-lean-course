@@ -117,6 +117,12 @@ example : ∀ x : ℝ, x ≤ x := by
   intro x
   exact?
 
+example (x : ℝ) : x ≤ x := by
+  apply?
+
+example (x y : ℝ) (h : x = y) : x + 1 = y + 1 := by
+  rw?
+
 -- Слайд 16. Как использовать утверждение о всеобщности
 example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) : f 0 = 0 := by
   have h0 := h 0

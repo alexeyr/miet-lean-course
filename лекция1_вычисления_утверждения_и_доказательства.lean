@@ -110,6 +110,8 @@ end
 {leanResult}`Type : Type 1`
 
 *Универсум* — это тип, элементами которого являются типы. Например, {lean}`Nat` и {lean}`Int` принадлежат универсуму {lean}`Type`. Сам {lean}`Type` принадлежит следующему универсуму {lean}`Type 1`.
+
+Все [универсумы](https://lean-lang.org/doc/reference/latest/The-Type-System/Universes/) по порядку — {lean}`Prop` (универсум утверждений), {lean}`Type` (он же {lean}`Type 0`), {lean}`Type 1`, {lean}`Type 2` и так далее.
 :::
 
 # Вычитание и типы операндов
