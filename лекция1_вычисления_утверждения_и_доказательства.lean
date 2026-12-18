@@ -312,8 +312,9 @@ def twice {α : Type} (f : α → α) (x : α) : α :=
 
 :::fragment
 ```lean -stretch
-example                 : twice addOne 3 = 5 := by rfl
-theorem twice_addOne_3  : twice addOne 3 = 5 := by rfl
+example : twice addOne 3 = 5 := by rfl
+theorem twice_addOne_3 : twice addOne 3 = 5 :=
+  by rfl
 ```
 
 * Обе записи требуют доказательства. `example` анонимен, а `theorem` даёт теореме имя. В следующих доказательствах можно сослаться на {lean}`twice_addOne_3`.

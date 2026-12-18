@@ -80,8 +80,9 @@ def twice {α : Type} (f : α → α) (x : α) : α :=
 
 #check twice addOne 3 = 5
 
-example                 : twice addOne 3 = 5 := by rfl
-theorem twice_addOne_3  : twice addOne 3 = 5 := by rfl
+example : twice addOne 3 = 5 := by rfl
+theorem twice_addOne_3 : twice addOne 3 = 5 :=
+  by rfl
 
 example : twice addOne 3 = 5 := twice_addOne_3
 

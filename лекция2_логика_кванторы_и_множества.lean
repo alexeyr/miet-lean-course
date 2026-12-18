@@ -114,7 +114,8 @@ theorem squareSumDraft (a b : ℝ) :
 section  -- Можно и с именем: section S … end S.
 variable (x y : ℝ)
 
-theorem course_add_comm : x + y = y + x := add_comm x y
+theorem course_add_comm : x + y = y + x :=
+  add_comm x y
 end
 ```
 
@@ -314,7 +315,8 @@ end
 
 :::fragment
 ```lean -stretch
-example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) : ¬ (P ∨ Q) := by
+example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) :
+    ¬ (P ∨ Q) := by
   intro h
   cases h with
   | inl hp => exact hnp hp
@@ -537,7 +539,8 @@ variable (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x)
 Пусть функция {lean}`f` нечётна. Докажем, что {lean}`f 0 = 0`. Какое значение подставим в условие нечётности?
 
 ```lean -stretch
-example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) : f 0 = 0 := by
+example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) :
+    f 0 = 0 := by
   -- !fragment 0
   have h0 := h 0
   -- !fragment 1
@@ -725,7 +728,8 @@ end
 # Что изменится, если переставить кванторы?
 
 ```lean -stretch
-example (f : ℝ → ℝ) : ∀ x : ℝ, ∃ M : ℝ, f x ≤ M := by
+example (f : ℝ → ℝ) :
+    ∀ x : ℝ, ∃ M : ℝ, f x ≤ M := by
   intro x
   exact ⟨f x, le_rfl⟩
 ```
@@ -758,7 +762,8 @@ section
 ```lean -stretch
 variable (f : ℝ → ℝ)
 
-example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M := by
+example (hf : BoundedAbove f) :
+    ∃ M : ℝ, f 0 ≤ M := by
   -- !fragment
   obtain ⟨M, hM⟩ := hf
   -- !fragment
@@ -794,7 +799,8 @@ end
 ```
 
 ```lean -stretch
-example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M :=
+example (hf : BoundedAbove f) :
+    ∃ M : ℝ, f 0 ≤ M :=
   match hf with
   | ⟨M, hM⟩ =>
     -- !fragment
@@ -832,7 +838,8 @@ example (α : Type) (P Q : α → Prop)
 def upperBoundsOf (u : ℝ → ℝ) : Set ℝ :=
   {M | ∀ x, u x ≤ M}
 
-example : BoundedAbove f ↔ (upperBoundsOf f).Nonempty :=
+example :
+    BoundedAbove f ↔ (upperBoundsOf f).Nonempty :=
   Iff.rfl
 ```
 
@@ -926,7 +933,8 @@ end
 # Записываем доказательство в Lean
 
 ```lean -stretch
-theorem sumBound (hf : BoundedAbove f) (hg : BoundedAbove g) :
+theorem sumBound
+    (hf : BoundedAbove f) (hg : BoundedAbove g) :
     BoundedAbove (fun x => f x + g x) := by
   -- !fragment 0
   obtain ⟨M, hM⟩ := hf
@@ -988,7 +996,8 @@ example : ¬ BoundedAbove (fun x : ℝ => x) := by
   intro h
   obtain ⟨M, hM⟩ := h
   have hle : M + 1 ≤ M := hM (M + 1)
-  have hlt : M < M + 1 := lt_add_of_pos_right M zero_lt_one
+  have hlt : M < M + 1 :=
+    lt_add_of_pos_right M zero_lt_one
   exact (not_lt_of_ge hle) hlt
 ```
 :::

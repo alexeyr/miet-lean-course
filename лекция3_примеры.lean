@@ -41,7 +41,8 @@ def appendL {α : Type} : List α → List α → List α
   | x :: xs, ys => x :: appendL xs ys
 
 -- Слайд 7. Как выбрать переменную для индукции?
-theorem mapL_append {α β : Type} (f : α → β) (xs ys : List α) :
+theorem mapL_append {α β : Type}
+    (f : α → β) (xs ys : List α) :
     mapL f (xs ++ ys) = mapL f xs ++ mapL f ys := by
   induction xs with
   | nil => rfl
@@ -59,7 +60,8 @@ example {α β : Type} (f : α → β) (xs ys : List α) :
     simp [mapL, ih]
 
 -- Слайд 11. Проверяем решение
-theorem appendNil {α : Type} (xs : List α) : xs ++ [] = xs := by
+theorem appendNil {α : Type} (xs : List α) :
+    xs ++ [] = xs := by
   induction xs with
   | nil => rfl
   | cons x xs ih =>
@@ -68,18 +70,21 @@ theorem appendNil {α : Type} (xs : List α) : xs ++ [] = xs := by
 
 -- Слайд 12. Когда равны две функции?
 example {α : Type} :
-    (fun xs : List α => xs ++ []) = (fun xs => xs) := by
+    (fun xs : List α => xs ++ []) =
+      (fun xs => xs) := by
   funext xs
   exact appendNil xs
 
 -- Слайд 13. Как Lean выбирает правило экстенсиональности?
 example {α : Type} :
-    (fun xs : List α => xs ++ []) = (fun xs => xs) := by
+    (fun xs : List α => xs ++ []) =
+      (fun xs => xs) := by
   ext xs : 1
   exact appendNil xs
 
 -- Слайд 14. Как проверить индекс перед обращением к списку?
-def indexStatus (xs : List Nat) (i : Nat) : String :=
+def indexStatus (xs : List Nat) (i : Nat) :
+    String :=
   if i < xs.length then "в списке" else "вне списка"
 
 def getOrZero (xs : List Nat) (i : Nat) : Nat :=
@@ -116,7 +121,8 @@ example (f : Nat → ℝ) (n : Nat) :
 
 -- Слайд 20. Почему в сумме разностей остаются только края?
 example (u : Nat → ℝ) (n : Nat) :
-    (∑ k ∈ Finset.range n, (u (k+1) - u k)) = u n - u 0 := by
+    (∑ k ∈ Finset.range n, (u (k+1) - u k)) =
+      u n - u 0 := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -131,7 +137,8 @@ def parity : Setoid Nat where
             fun h₁ h₂ => h₁.trans h₂⟩
 
 -- Слайд 23. Переходим от представителей к классам
-def parityClass (n : Nat) : Quotient parity := Quotient.mk parity n
+def parityClass (n : Nat) : Quotient parity :=
+  Quotient.mk parity n
 
 example : parityClass 1 = parityClass 3 := by
   apply Quotient.sound

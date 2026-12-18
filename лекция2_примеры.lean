@@ -34,7 +34,8 @@ theorem squareSumDraft (a b : ℝ) :
 section  -- Можно и с именем: section S … end S.
 variable (x y : ℝ)
 
-theorem course_add_comm : x + y = y + x := add_comm x y
+theorem course_add_comm : x + y = y + x :=
+  add_comm x y
 end
 
 #check course_add_comm
@@ -68,7 +69,8 @@ example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
   | inr hq => exact Or.inl hq
 
 -- Слайд 10. Отрицание: как доказать «ни P, ни Q»?
-example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) : ¬ (P ∨ Q) := by
+example (P Q : Prop) (hnp : ¬ P) (hnq : ¬ Q) :
+    ¬ (P ∨ Q) := by
   intro h
   cases h with
   | inl hp => exact hnp hp
@@ -124,7 +126,8 @@ example (x y : ℝ) (h : x = y) : x + 1 = y + 1 := by
   rw?
 
 -- Слайд 17. Как использовать утверждение о всеобщности
-example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) : f 0 = 0 := by
+example (f : ℝ → ℝ) (h : ∀ x, f (-x) = -f x) :
+    f 0 = 0 := by
   have h0 := h 0
   rw [neg_zero] at h0
   exact CharZero.eq_neg_self_iff.mp h0
@@ -159,7 +162,8 @@ theorem constBound (c : ℝ) :
   exact le_rfl
 
 -- Слайд 22. Что изменится, если переставить кванторы?
-example (f : ℝ → ℝ) : ∀ x : ℝ, ∃ M : ℝ, f x ≤ M := by
+example (f : ℝ → ℝ) :
+    ∀ x : ℝ, ∃ M : ℝ, f x ≤ M := by
   intro x
   exact ⟨f x, le_rfl⟩
 
@@ -168,12 +172,14 @@ section
 
 variable (f : ℝ → ℝ)
 
-example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M := by
+example (hf : BoundedAbove f) :
+    ∃ M : ℝ, f 0 ≤ M := by
   obtain ⟨M, hM⟩ := hf
   exact ⟨M, hM 0⟩
 
 -- Слайд 24. Прямое доказательство: что следует из гипотезы?
-example (hf : BoundedAbove f) : ∃ M : ℝ, f 0 ≤ M :=
+example (hf : BoundedAbove f) :
+    ∃ M : ℝ, f 0 ≤ M :=
   match hf with
   | ⟨M, hM⟩ =>
     have h0 : f 0 ≤ M := hM 0
@@ -191,7 +197,8 @@ example (α : Type) (P Q : α → Prop)
 def upperBoundsOf (u : ℝ → ℝ) : Set ℝ :=
   {M | ∀ x, u x ≤ M}
 
-example : BoundedAbove f ↔ (upperBoundsOf f).Nonempty :=
+example :
+    BoundedAbove f ↔ (upperBoundsOf f).Nonempty :=
   Iff.rfl
 
 -- Слайд 27. В какую сторону направлено включение?
@@ -203,7 +210,8 @@ theorem boundsSubset (h : ∀ x, f x ≤ g x) :
   exact le_trans (h x) (hM x)
 
 -- Слайд 29. Записываем доказательство в Lean
-theorem sumBound (hf : BoundedAbove f) (hg : BoundedAbove g) :
+theorem sumBound
+    (hf : BoundedAbove f) (hg : BoundedAbove g) :
     BoundedAbove (fun x => f x + g x) := by
   obtain ⟨M, hM⟩ := hf
   obtain ⟨N, hN⟩ := hg
@@ -218,7 +226,8 @@ example : ¬ BoundedAbove (fun x : ℝ => x) := by
   intro h
   obtain ⟨M, hM⟩ := h
   have hle : M + 1 ≤ M := hM (M + 1)
-  have hlt : M < M + 1 := lt_add_of_pos_right M zero_lt_one
+  have hlt : M < M + 1 :=
+    lt_add_of_pos_right M zero_lt_one
   exact (not_lt_of_ge hle) hlt
 
 -- Слайд 31. Самостоятельно: прибавляем константу

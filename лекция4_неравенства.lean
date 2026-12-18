@@ -159,7 +159,8 @@ instance : Involution ℤ where
 
 :::fragment (index := 0)
 ```lean -stretch
-instance ringInvolution {R : Type} [Ring R] : Involution R where
+instance ringInvolution {R : Type} [Ring R] :
+    Involution R where
   act x := -x
   act_act x := neg_neg x
 ```

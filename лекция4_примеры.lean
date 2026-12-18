@@ -52,7 +52,8 @@ instance : Involution ℤ where
 #eval Involution.act (7 : ℤ)
 
 -- Слайд 7. Как задать инволюцию для любого кольца?
-instance ringInvolution {R : Type} [Ring R] : Involution R where
+instance ringInvolution {R : Type} [Ring R] :
+    Involution R where
   act x := -x
   act_act x := neg_neg x
 

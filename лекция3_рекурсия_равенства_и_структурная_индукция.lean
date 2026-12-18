@@ -151,7 +151,8 @@ def appendL {α : Type} : List α → List α → List α
 Докажем закон для любых типов элементов. Какой список нужно разобрать, чтобы вычисление {lean}`xs ++ ys` продвинулось?
 
 ```lean -stretch
-theorem mapL_append {α β : Type} (f : α → β) (xs ys : List α) :
+theorem mapL_append {α β : Type}
+    (f : α → β) (xs ys : List α) :
     mapL f (xs ++ ys) = mapL f xs ++ mapL f ys := by
   -- !fragment 0
   induction xs with
@@ -217,7 +218,8 @@ example {α β : Type} (f : α → β) (xs ys : List α) :
 # Проверяем решение
 
 ```lean -stretch
-theorem appendNil {α : Type} (xs : List α) : xs ++ [] = xs := by
+theorem appendNil {α : Type} (xs : List α) :
+    xs ++ [] = xs := by
   induction xs with
   | nil => rfl
   -- !fragment 0
@@ -244,7 +246,8 @@ variable {α : Type} (x : α) (xs : List α) (A B : Set α)
 
 ```lean -stretch
 example {α : Type} :
-    (fun xs : List α => xs ++ []) = (fun xs => xs) := by
+    (fun xs : List α => xs ++ []) =
+      (fun xs => xs) := by
   -- !fragment 0
   funext xs
   -- !fragment 1
@@ -273,7 +276,8 @@ variable {α : Type} (xs : List α) (i : Nat) (a : α) (hi : i < xs.length)
 
 ```lean -stretch
 example {α : Type} :
-    (fun xs : List α => xs ++ []) = (fun xs => xs) := by
+    (fun xs : List α => xs ++ []) =
+      (fun xs => xs) := by
   ext xs : 1
   exact appendNil xs
 ```
@@ -299,7 +303,8 @@ end
 # Как проверить индекс перед обращением к списку?
 
 ```lean -stretch
-def indexStatus (xs : List Nat) (i : Nat) : String :=
+def indexStatus (xs : List Nat) (i : Nat) :
+    String :=
   if i < xs.length then "в списке" else "вне списка"
 ```
 
@@ -471,7 +476,8 @@ example (f : Nat → ℝ) (n : Nat) :
 :::fragment (index := 0)
 ```lean -stretch
 example (u : Nat → ℝ) (n : Nat) :
-    (∑ k ∈ Finset.range n, (u (k+1) - u k)) = u n - u 0 := by
+    (∑ k ∈ Finset.range n, (u (k+1) - u k)) =
+      u n - u 0 := by
   -- !fragment 1
   induction n with
   | zero => simp
@@ -520,7 +526,8 @@ def parity : Setoid Nat where
 # Переходим от представителей к классам
 
 ```lean -stretch
-def parityClass (n : Nat) : Quotient parity := Quotient.mk parity n
+def parityClass (n : Nat) : Quotient parity :=
+  Quotient.mk parity n
 
 example : parityClass 1 = parityClass 3 := by
   -- !fragment 0

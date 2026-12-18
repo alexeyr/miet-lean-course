@@ -18,6 +18,8 @@
         .reveal .slides pre:not(.code-with-panel pre),
         .reveal .slides code.hl.lean.block,
         .reveal .slides .info-panel { font-size: 32px; }
+        .reveal .code-with-panel { --code-ratio: 7fr; --panel-ratio: 3fr; }
+        .reveal .code-with-panel > code.hl.lean.block { padding-inline: .5em; }
         .reveal .slides .code-with-panel .token[data-verso-hover]:hover {
           background-color: #44475a;
         }
