@@ -25,7 +25,7 @@ def extract_examples(source, number):
                   f"`lake exe cache get {modules}`.\n"
                   "Поставьте курсор на команду или шаг доказательства.\n-/",
                   f"namespace Lecture{number}"])
-    for slide, (heading, body) in enumerate(zip(sections[1::2], sections[2::2])):
+    for slide, (heading, body) in enumerate(zip(sections[1::2], sections[2::2]), start=1):
         blocks = []
         for match in re.finditer(r"^```lean\b([^\n]*)\n(.*?)^```[ \t]*$", body, re.M | re.S):
             flags = match[1].split()

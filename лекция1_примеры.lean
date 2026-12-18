@@ -11,22 +11,22 @@ import Mathlib.LinearAlgebra.Matrix.Defs
 
 namespace Lecture1
 
--- Слайд 1. Установка Lean в VS Code или VSCodium
+-- Слайд 2. Установка Lean в VS Code или VSCodium
 -- Откройте папку курса в редакторе, затем этот файл.
 
--- Слайд 2. Первые команды в Lean Playground
+-- Слайд 3. Первые команды в Lean Playground
 #eval 2 + 3 * 4
 
 #eval (2 + 3) * 4
 
 #check (2 + 3) * 4
 
--- Слайд 3. Выражения, типы и универсумы
+-- Слайд 4. Выражения, типы и универсумы
 #check Nat
 
 #check Type
 
--- Слайд 4. Вычитание и типы операндов
+-- Слайд 5. Вычитание и типы операндов
 #check (2 : Int) - 7
 
 #eval (2 : Int) - 7
@@ -37,36 +37,36 @@ namespace Lecture1
 
 #eval (2 : Nat) - (7 : Int)
 
--- Слайд 5. Приведение типов
+-- Слайд 6. Приведение типов
 #check (2 : Nat) - (7 : Int)
 
--- Слайд 6. Определение функции
+-- Слайд 7. Определение функции
 def addOne (n : Nat) : Nat :=
   n + 1
 
 #eval addOne 4
 
--- Слайд 7. Применение и скобки
+-- Слайд 8. Применение и скобки
 def square (n : Nat) : Nat := n * n
 
 #eval square 3 + 1
 #eval square (3 + 1)
 #eval square (square 3)
 
--- Слайд 8. Функция как аргумент
+-- Слайд 9. Функция как аргумент
 def twiceNat (f : Nat → Nat) (x : Nat) : Nat :=
   f (f x)
 
 #check twiceNat addOne
 #eval twiceNat addOne 3
 
--- Слайд 9. Функция без имени
+-- Слайд 10. Функция без имени
 #eval twiceNat (fun n => n * 2) 3
 #eval twiceNat (fun n => n + n + 1) 3
 
 #eval twiceNat (· + 1) 3
 
--- Слайд 10. Какой тип нужен для двукратного применения?
+-- Слайд 11. Какой тип нужен для двукратного применения?
 def twice {α : Type} (f : α → α) (x : α) : α :=
   f (f x)
 
@@ -75,7 +75,7 @@ def twice {α : Type} (f : α → α) (x : α) : α :=
 
 #eval twice (α := Nat) addOne 10
 
--- Слайд 11. Что именно проверяет Lean?
+-- Слайд 12. Что именно проверяет Lean?
 #eval twice addOne 3 = 5
 
 #check twice addOne 3 = 5
@@ -87,11 +87,11 @@ example : twice addOne 3 = 5 := twice_addOne_3
 
 -- Замените 5 на 6 в #check и в формулировке теоремы. Что примет Lean?
 
--- Слайд 12. Из чего состоит доказательство
+-- Слайд 13. Из чего состоит доказательство
 example (n : Nat) : addOne n = n + 1 := by
   rfl
 
--- Слайд 13. Читаем цель в InfoView
+-- Слайд 14. Читаем цель в InfoView
 -- Поставьте курсор перед sorry, чтобы увидеть цель, затем замените sorry на rfl.
 
 example (n : Nat) : addOne n = n + 1 := by
@@ -100,16 +100,16 @@ example (n : Nat) : addOne n = n + 1 := by
 example (n : Nat) : addOne n = n + 1 := by
   rfl
 
--- Слайд 14. От вычисления к общему утверждению
+-- Слайд 15. От вычисления к общему утверждению
 example {α : Type} (f : α → α) (x : α) :
     twice f x = f (f x) := by
   rfl
 
--- Слайд 15. Разбираем неудачную попытку
+-- Слайд 16. Разбираем неудачную попытку
 #eval twice addOne 3
 #eval addOne 3
 
--- Слайд 16. Когда утверждение верно, а шаг не проходит
+-- Слайд 17. Когда утверждение верно, а шаг не проходит
 -- Раскомментируйте неудачную попытку и прочитайте сообщение Lean.
 
 -- example (a b : Nat) : a + b = b + a := by
@@ -120,7 +120,7 @@ example (a b : Nat) : a + b = b + a := by
 
 example (a b : Nat) : a + b = b + a := by ac_rfl
 
--- Слайд 17. Как переписать выражение с помощью rw?
+-- Слайд 18. Как переписать выражение с помощью rw?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := by
   rw [pow_two]
@@ -130,13 +130,13 @@ example (a b : ℝ) :
 
 theorem pow_two (x : ℝ) : x ^ 2 = x * x := _root_.pow_two x
 
--- Слайд 18. Как применить каждое правило столько раз, сколько нужно?
+-- Слайд 19. Как применить каждое правило столько раз, сколько нужно?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := by
   simp [pow_two, add_mul, mul_add, two_mul,
     mul_comm b a, add_assoc]
 
--- Слайд 19. Как записать вычисление цепочкой равенств?
+-- Слайд 20. Как записать вычисление цепочкой равенств?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := calc
   (a + b)^2 = (a + b) * (a + b) := pow_two _
@@ -146,7 +146,7 @@ example (a b : ℝ) :
     simp [pow_two, two_mul, add_mul,
       mul_comm b a, add_assoc]
 
--- Слайд 20. Как не перечислять все равенства?
+-- Слайд 21. Как не перечислять все равенства?
 example (a b : ℝ) :
     (a + b)^2 = a^2 + 2*a*b + b^2 := by
   ring
@@ -154,12 +154,12 @@ example (a b : ℝ) :
 -- Верна ли эта формула для A B : Matrix (Fin 2) (Fin 2) ℝ?
 -- Строки и столбцы индексируются значениями типа Fin 2: 0 и 1.
 
--- Слайд 21. Самостоятельно: два способа прибавить четыре
+-- Слайд 22. Самостоятельно: два способа прибавить четыре
 def addTwo (n : Nat) : Nat := n + 2
 
 #eval twice addTwo 5
 
--- Слайд 22. Проверяем решения
+-- Слайд 23. Проверяем решения
 example (n : Nat) :
     twice addTwo n = (n + 2) + 2 := by
   rfl

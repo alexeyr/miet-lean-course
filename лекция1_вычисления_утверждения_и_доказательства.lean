@@ -36,7 +36,7 @@ namespace LectureOneSlides
 
 # Первые команды в Lean Playground
 
-В [Lean Playground](https://live.lean-lang.org/) выберите среду с Mathlib и начните с `import Mathlib`. В файле курса `лекция1_примеры.lean` найдите комментарий «Слайд 2».
+В [Lean Playground](https://live.lean-lang.org/) выберите среду с Mathlib и начните с `import Mathlib`. В файле курса `лекция1_примеры.lean` найдите комментарий «Слайд 3».
 
 В редакторе поставьте курсор на команду. На слайде щёлкните по `#eval` или `+`, чтобы открыть панель Lean.
 
